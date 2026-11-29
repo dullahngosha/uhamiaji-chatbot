@@ -21,7 +21,7 @@
   const KEY = 'ku.v1';
   const defaults = {
     items: [],
-    settings: { name: '', wallpaper: false, photoSrc: 'builtin', slideSec: 1800, h24: true, showSec: true, idleMin: 2, sound: 'kengele', urls: [], folder: '', logo: '', keepAwake: true, autoStart: true }
+    settings: { name: '', wallpaper: false, photoSrc: 'builtin', slideSec: 1800, h24: true, showSec: true, idleMin: 2, svWait: 5, wpWhich: 'both', sound: 'kengele', urls: [], folder: '', logo: '', keepAwake: true, autoStart: true }
   };
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { S = null; }
@@ -48,7 +48,26 @@
     async clear() { const db = await this.open(); return new Promise(res => { const t = db.transaction('photos', 'readwrite'); t.objectStore('photos').clear(); t.oncomplete = res; }); }
   };
 
-  const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); };
+  /* ---------- Toasts: arifa nzuri ndani ya app ---------- */
+  const TT = { ok: ['✓', 'Imefanikiwa'], info: ['i', 'Taarifa'], warn: ['!', 'Angalia'], err: ['✕', 'Imeshindikana'], alarm: ['⏰', 'Kikumbusho'] };
+  function toast(msg, o) {
+    o = o || {};
+    const box = $('#toasts'); if (!box || (desk && desk.isSaver) || dream) return;
+    const type = o.type || (/imeshindikana|si sahihi|hazijaruhusiwa|haipatikani/i.test(msg) ? 'err' : 'ok');
+    const ms = o.ms || (o.action ? 6500 : 3800);
+    const el = document.createElement('div');
+    el.className = 'tst t-' + type; el.setAttribute('role', type === 'err' ? 'alert' : 'status');
+    el.innerHTML = `<div class="tst-ic">${esc(o.icon || TT[type][0])}</div><div class="tst-b"><b>${esc(o.title || TT[type][1])}</b>${msg ? `<p>${esc(msg)}</p>` : ''}</div>${o.action ? `<button class="tst-act">${esc(o.action.label)}</button>` : ''}<button class="tst-x" aria-label="Funga">×</button><i class="tst-bar" style="animation-duration:${ms}ms"></i>`;
+    const close = () => { if (el.classList.contains('out')) return; el.classList.add('out'); setTimeout(() => el.remove(), 380); };
+    el.querySelector('.tst-x').onclick = close;
+    if (o.action) el.querySelector('.tst-act').onclick = () => { close(); o.action.fn(); };
+    let left = ms, t0 = Date.now(), h = setTimeout(close, ms);
+    el.onmouseenter = () => { clearTimeout(h); left -= Date.now() - t0; el.classList.add('hold'); };
+    el.onmouseleave = () => { t0 = Date.now(); h = setTimeout(close, Math.max(800, left)); el.classList.remove('hold'); };
+    box.prepend(el);
+    [...box.children].slice(4).forEach(x => x.remove());
+    return el;
+  }
 
   /* ---------- Muda na tarehe ---------- */
   function fmtTime(d) {
@@ -145,15 +164,15 @@
       clearInterval(ringTimer);
       if (it.type === 'alarm') { playOnce(S.settings.sound); ringTimer = setInterval(() => playOnce(S.settings.sound), 2200); setTimeout(() => clearInterval(ringTimer), 5 * 60000); }
       else { chime(); }
-    } else { chime(); toast('✔️ ' + title); }
+    } else { chime(); toast(body, { type: 'alarm', title: title, icon: '✅' }); }
   }
-  $('#ringStop').onclick = () => { clearInterval(ringTimer); $('#ring').hidden = true; ringing = null; render(); };
-  $$('#ring [data-snooze]').forEach(b => b.onclick = () => { const m = +b.dataset.snooze; if (ringing) { ringing.snoozeUntil = Date.now() + m * 60000; save(); toast(`Itakumbusha tena baada ya dakika ${m}`); } clearInterval(ringTimer); $('#ring').hidden = true; ringing = null; });
+  $('#ringStop').onclick = () => { const t = ringing && ringing.title; clearInterval(ringTimer); $('#ring').hidden = true; ringing = null; render(); toast(t || '', { title: 'Alarm imezimwa', icon: '🔕' }); };
+  $$('#ring [data-snooze]').forEach(b => b.onclick = () => { const m = +b.dataset.snooze; if (ringing) { ringing.snoozeUntil = Date.now() + m * 60000; save(); toast(`${ringing.title} · itakumbusha saa ${fmtHM(pad(new Date(ringing.snoozeUntil).getHours()) + ':' + pad(new Date(ringing.snoozeUntil).getMinutes()))}`, { type: 'info', title: `Imeahirishwa dakika ${m}`, icon: '😴' }); } clearInterval(ringTimer); $('#ring').hidden = true; ringing = null; });
   function preNotify(it, mins) {
     const msg = `Baada ya dakika ${mins}: ${it.title}`;
     if (desk && desk.isSaver) return;
     if (!cap && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('🔔 Kumbusho la mapema', { body: msg }); } catch (e) {} }
-    chime(); toast('🔔 ' + msg);
+    chime(); toast(it.title, { type: 'alarm', title: `Baada ya dakika ${mins}`, icon: '🔔', ms: 8000 });
   }
 
   function checkDue(now) {
@@ -299,16 +318,17 @@
     if (!S.settings.wallpaper || wpBusy || dream || (desk && desk.isSaver)) return;
     if (!force && (S.lastWp === key || cap)) return;   // Android: WallpaperWorker hubadilisha yenyewe kila dakika 30
     const can = (desk && desk.setWallpaper) || (cap && cap.Plugins.KuSaver);
-    if (!can) return;
+    if (!can) { if (force) { const d = await renderWallpaper(p); if (d) { const a = document.createElement('a'); a.href = d; a.download = 'wallpaper-' + (p.title || 'kalenda').replace(/\W+/g, '-') + '.jpg'; a.click(); toast('Picha imepakuliwa. Ifungue kisha chagua "Set as wallpaper".', { type: 'info', title: 'Wallpaper: ' + (p.title || ''), icon: '🖼' }); } } return; }
     wpBusy = true;
     try {
       const data = await renderWallpaper(p);
       if (!data) return;
-      if (desk) await desk.setWallpaper(data);
-      else await cap.Plugins.KuSaver.setWallpaper({ data: data.split(',')[1] });
+      if (desk) { if (!(await desk.setWallpaper(data))) throw 0; }
+      else await cap.Plugins.KuSaver.setWallpaper({ data: data.split(',')[1], which: S.settings.wpWhich || 'both' });
       S.lastWp = key; save();
-      if (force) toast('Wallpaper imewekwa ✓ ' + (p.title || ''));
-    } catch (e) { if (force) toast('Imeshindikana kuweka wallpaper'); }
+      if (force) toast((p.title ? '📍 ' + p.title + ' · ' : '') + (desk ? 'Desktop ya Windows' : { home: 'Skrini ya nyumbani', lock: 'Lock screen', both: 'Nyumbani na lock screen' }[S.settings.wpWhich || 'both']), { title: 'Wallpaper imewekwa!', icon: '🖼' });
+      refreshWpPrev(p);
+    } catch (e) { if (force) toast('Jaribu tena, au weka picha mwenyewe kutoka kwenye Gallery.', { type: 'err', title: 'Wallpaper haikuwekwa' }); }
     finally { wpBusy = false; }
   }
   const currentPhoto = () => { if (!photos.length) return null; const slot = Math.floor(Date.now() / slotMs()), i = (slot + skip) % photos.length; return { p: photos[i], key: slot + ':' + i }; };
@@ -431,9 +451,10 @@
     if (act === 'done') {
       if (it.repeat && it.repeat !== 'none') { it.doneDates = it.doneDates || {}; const ds = li.dataset.ds; if (it.doneDates[ds]) delete it.doneDates[ds]; else it.doneDates[ds] = 1; }
       else it.done = !it.done;
-      if (isDone(it, li.dataset.ds)) chime();
+      const dn = isDone(it, li.dataset.ds); if (dn) chime();
       save(); render();
-    } else if (act === 'tog') { it.enabled = it.enabled === false; it.editedAt = Date.now(); save(); render(); toast(it.enabled ? 'Imewashwa' : 'Imezimwa'); }
+      toast(it.title, dn ? { title: 'Hongera, imekamilika!', icon: '🎉' } : { type: 'info', title: 'Imerudishwa kwenye orodha', icon: '↩' });
+    } else if (act === 'tog') { it.enabled = it.enabled === false; it.editedAt = Date.now(); save(); render(); toast(it.title, it.enabled ? { title: (it.type === 'alarm' ? 'Alarm' : 'Kikumbusho') + ' imewashwa', icon: '🔔' } : { type: 'info', title: (it.type === 'alarm' ? 'Alarm' : 'Kikumbusho') + ' imezimwa', icon: '🔕' }); }
     else openForm(it);
   });
 
@@ -459,7 +480,7 @@
   $('#typeSel').onclick = e => { const b = e.target.closest('button'); if (b) setType(b.dataset.v); };
   $('#fCancel').onclick = () => { $('#modal').hidden = true; };
   $('#modal').onclick = e => { if (e.target.id === 'modal') $('#modal').hidden = true; };
-  $('#fDelete').onclick = () => { if (!editing) return; if (!confirm('Futa "' + editing.title + '"?')) return; S.items = S.items.filter(x => x !== editing); save(); $('#modal').hidden = true; render(); toast('Imefutwa'); };
+  $('#fDelete').onclick = () => { if (!editing) return; if (!confirm('Futa "' + editing.title + '"?')) return; const gone = editing, at = S.items.indexOf(gone); S.items = S.items.filter(x => x !== gone); save(); $('#modal').hidden = true; render(); toast(gone.title, { type: 'warn', title: 'Imefutwa', icon: '🗑', action: { label: 'Rudisha', fn: () => { S.items.splice(at, 0, gone); save(); render(); toast(gone.title, { title: 'Imerudishwa' }); } } }); };
   $('#itemForm').onsubmit = e => {
     e.preventDefault();
     const o = editing || { id: uid(), createdAt: Date.now() };
@@ -469,7 +490,8 @@
     if (!editing) S.items.push(o);
     save(); $('#modal').hidden = true; render();
     const nx = nextOccurrence(o, new Date());
-    toast(nx ? `Imehifadhiwa · ${fmtDate(new Date(nx)).split(',')[0]} saa ${fmtHM(o.time)}` : 'Imehifadhiwa');
+    const TN = { kazi: 'Kazi', kikumbusho: 'Kikumbusho', alarm: 'Alarm' }, ic = { kazi: '📝', kikumbusho: '🔔', alarm: '⏰' }[o.type];
+    toast(nx ? `${o.title} · ${fmtDate(new Date(nx)).split(',')[0]}, saa ${fmtHM(o.time)}` : o.title, { title: `${TN[o.type]} ${editing ? 'imesasishwa' : 'imeongezwa'}`, icon: ic });
   };
 
   /* ---------- Elimu ---------- */
@@ -552,7 +574,7 @@
   }
   $('#openSaver').onclick = () => setTimeout(enterSaver, 50);
   $('#heroSaver').onclick = () => setTimeout(enterSaver, 50);
-  const openChat = () => { if (window.HamaHama) window.HamaHama.open(); else toast('Mr. HamaHama anaandaa majibu, jaribu tena'); };
+  const openChat = () => { if (window.HamaHama) window.HamaHama.open(); else toast('Anaandaa majibu, jaribu tena baada ya sekunde chache.', { type: 'warn', title: 'Mr. HamaHama' }); };
   $('#openChat').onclick = openChat; $('#heroChat').onclick = openChat;
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#modal').hidden = true; } if (e.key === 'F11' && !desk) { e.preventDefault(); enterSaver(); } });
 
@@ -562,35 +584,92 @@
     $$('#photoSrc button').forEach(b => b.classList.toggle('on', b.dataset.v === st.photoSrc));
     $$('.src-panel').forEach(p => p.classList.toggle('on', p.dataset.p === st.photoSrc));
     $('#slideSec').value = st.slideSec; $('#ownerName').value = st.name || ''; $('#wallAuto').checked = !!st.wallpaper; $('#h24').checked = st.h24; $('#showSec').checked = st.showSec; $('#idleMin').value = st.idleMin;
-    $('#keepAwake').checked = st.keepAwake; $('#autoStart').checked = st.autoStart;
+    $('#keepAwake').checked = st.keepAwake; $('#autoStart').checked = st.autoStart; $('#svWait').value = st.svWait || 5;
+    $$('#wpWhich button').forEach(b => b.classList.toggle('on', b.dataset.v === (st.wpWhich || 'both')));
     $$('#soundSel button').forEach(b => b.classList.toggle('on', b.dataset.v === st.sound));
     $('#urlList').value = (st.urls || []).join('\n');
     $('#folderInfo').textContent = st.folder ? st.folder : 'Hakuna folda iliyochaguliwa';
     $('#logoPrev').src = st.logo || ''; $('#svLogo').src = st.logo || 'img/uhamiaji-logo.png'; $('#brandLogo').src = st.logo || 'img/uhamiaji-logo.png';
     idb.all().then(all => { $('#thumbs').innerHTML = all.slice(0, 40).map(p => `<div style="background-image:url(${URL.createObjectURL(p.blob)})"></div>`).join(''); });
   }
-  $('#photoSrc').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.photoSrc = b.dataset.v; save(); renderSettings(); loadPhotos(); };
-  $('#slideSec').onchange = e => { S.settings.slideSec = +e.target.value; save(); shownKey = ''; nextSlide(); };
+  $('#photoSrc').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.photoSrc = b.dataset.v; save(); renderSettings(); loadPhotos(); toast(b.textContent, { type: 'info', title: 'Chanzo cha picha', icon: '🖼' }); };
+  $('#slideSec').onchange = e => { S.settings.slideSec = +e.target.value; save(); shownKey = ''; nextSlide(); toast('Picha zitabadilika kila ' + e.target.selectedOptions[0].textContent + '.', { title: 'Muda wa picha', icon: '🔄' }); };
   const setName = v => { S.settings.name = String(v || '').trim().slice(0, 40); S.nameAsked = 1; save(); lastMinute = -1; tick(); };
-  $('#ownerName').onchange = e => { setName(e.target.value); toast(S.settings.name ? `Karibu, ${ownerName()}! ✓` : 'Jina limeondolewa'); };
-  const syncAutoWp = () => { const P = cap?.Plugins.KuSaver; if (!P || !P.setAutoWallpaper) return; P.setAutoWallpaper({ on: !!S.settings.wallpaper, items: (window.KU_PARKS || []).map(p => ({ f: p.f, t: p.park, a: p.area, by: p.by })) }).catch(() => {}); };
+  $('#ownerName').onchange = e => { setName(e.target.value); toast(S.settings.name ? 'Litaonekana kwenye salamu na screen saver.' : 'Salamu zitakuwa bila jina.', S.settings.name ? { title: `Jina limehifadhiwa: ${ownerName()}`, icon: '👤' } : { type: 'info', title: 'Jina limeondolewa' }); };
+  const syncAutoWp = () => { const P = cap?.Plugins.KuSaver; if (!P || !P.setAutoWallpaper) return; P.setAutoWallpaper({ on: !!S.settings.wallpaper, which: S.settings.wpWhich || 'both', items: (window.KU_PARKS || []).map(p => ({ f: p.f, t: p.park, a: p.area, by: p.by })) }).catch(() => {}); };
   if (cap) setTimeout(syncAutoWp, 1500);
-  $('#wallAuto').onchange = e => { S.settings.wallpaper = e.target.checked; save(); syncAutoWp(); if (e.target.checked) { const c = currentPhoto(); if (c) maybeWallpaper(c.p, c.key, true); } };
-  $('#wallNow').onclick = () => { const c = currentPhoto(); if (!c) return; const was = S.settings.wallpaper; S.settings.wallpaper = true; maybeWallpaper(c.p, c.key, true).then(() => { S.settings.wallpaper = was; save(); }); };
-  $('#nameForm').onsubmit = e => { e.preventDefault(); setName($('#nameIn').value); $('#nameDlg').hidden = true; renderSettings(); if (S.settings.name) toast(`Karibu, ${ownerName()}! 🇹🇿`); };
-  $('#nameSkip').onclick = () => { S.nameAsked = 1; save(); $('#nameDlg').hidden = true; };
-  $('#h24').onchange = e => { S.settings.h24 = e.target.checked; save(); lastMinute = -1; render(); };
-  $('#showSec').onchange = e => { S.settings.showSec = e.target.checked; save(); };
-  $('#idleMin').onchange = e => { S.settings.idleMin = +e.target.value; save(); };
-  $('#keepAwake').onchange = e => { S.settings.keepAwake = e.target.checked; save(); };
-  $('#autoStart').onchange = e => { S.settings.autoStart = e.target.checked; save(); desk && desk.setAutoStart(e.target.checked); };
-  $('#soundSel').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.sound = b.dataset.v; save(); renderSettings(); playOnce(b.dataset.v); };
-  $('#testSound').onclick = () => playOnce(S.settings.sound);
-  $('#saveUrls').onclick = () => { S.settings.urls = $('#urlList').value.split(/\s+/).map(s => s.trim()).filter(s => /^(https?:|file:|data:)/.test(s)); save(); toast(`Viungo ${S.settings.urls.length} vimehifadhiwa`); loadPhotos(); };
-  $('#pickFolder').onclick = async () => { if (!desk) return; const r = await desk.pickFolder(); if (!r) return; S.settings.folder = r.folder; S.settings.photoSrc = 'folder'; save(); renderSettings(); toast(`Picha ${r.files.length} zimepatikana`); loadPhotos(); };
-  $('#dreamSet').onclick = () => { const p = cap?.Plugins.KuSaver; if (p) p.openDreamSettings().catch(() => toast('Fungua Settings > Display > Screen saver')); };
+  $('#wallAuto').onchange = e => {
+    S.settings.wallpaper = e.target.checked; save(); syncAutoWp();
+    if (e.target.checked) { const c = currentPhoto(); if (c) maybeWallpaper(c.p, c.key, true); toast('Wallpaper itabadilika yenyewe kila dakika 30, kwa mbuga mpya.', { title: 'Wallpaper hai imewashwa', icon: '🔄' }); }
+    else toast('Wallpaper ya sasa itabaki kama ilivyo.', { type: 'info', title: 'Wallpaper hai imezimwa', icon: '⏸' });
+  };
+  const setWallNow = () => { const c = currentPhoto(); if (!c) return toast('Subiri picha zipakie kwanza.', { type: 'warn', title: 'Hakuna picha bado' }); const was = S.settings.wallpaper; S.settings.wallpaper = true; maybeWallpaper(c.p, c.key, true).then(() => { S.settings.wallpaper = was; save(); }); };
+  $('#wallNow').onclick = setWallNow; $('#heroWall').onclick = setWallNow;
+  $('#wpWhich').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.wpWhich = b.dataset.v; save(); renderSettings(); syncAutoWp(); toast('Wallpaper itawekwa: ' + b.textContent, { type: 'info', title: 'Mahali pa wallpaper', icon: '📱' }); };
+
+  /* ---------- Screen saver ya kifaa: weka moja kwa moja ---------- */
+  const SV_LABEL = m => m >= 60 ? 'saa ' + m / 60 : 'dakika ' + m;
+  async function refreshSaverStatus(announce) {
+    const el = $('#svStatus'); let ok = false, txt = '';
+    if (desk && desk.screensaverStatus) {
+      const r = await desk.screensaverStatus().catch(() => null);
+      if (r && r.platform) { ok = r.set; txt = ok ? `Imewekwa · inajiwasha baada ya ${SV_LABEL(Math.round(r.timeoutSec / 60))} bila kutumia kompyuta` : 'Bado haijawekwa kama screen saver ya Windows'; }
+    } else if (cap && cap.Plugins.KuSaver?.dreamStatus) {
+      const r = await cap.Plugins.KuSaver.dreamStatus().catch(() => null);
+      if (r && r.known) { ok = r.ours && r.enabled; txt = ok ? 'Imewekwa · inaonekana simu ikiwa kwenye chaji' : 'Bado haijachaguliwa kama screen saver ya simu'; }
+    }
+    if (!txt) txt = 'Kwenye kivinjari, skrini nzima inafanya kazi ndani ya app. Kwa screen saver ya kweli tumia app ya Windows au Android.';
+    el.textContent = txt; el.className = 'st-status ' + (ok ? 'ok' : 'no');
+    $('#svSet').textContent = ok ? 'Screen saver imewekwa ✓' : 'Weka kama Screen Saver';
+    if (announce && ok) toast(cap ? 'Simu ikiwa kwenye chaji, saa, jina lako na mbuga zitaonekana.' : txt.split('· ')[1], { title: 'Screen saver imewekwa!', icon: '🖥' });
+    return ok;
+  }
+  let dreamPending = false;
+  $('#svSet').onclick = async () => {
+    if (desk && desk.setScreensaver) {
+      const b = $('#svSet'); b.disabled = true; b.textContent = 'Inaweka...';
+      const r = await desk.setScreensaver({ timeoutSec: (+S.settings.svWait || 5) * 60 }).catch(() => ({ ok: false }));
+      b.disabled = false;
+      if (r.ok) { toast(`Itajiwasha baada ya ${SV_LABEL(+S.settings.svWait || 5)} bila kutumia kompyuta.`, { title: 'Screen saver imewekwa!', icon: '🖥', action: { label: 'Jaribu', fn: () => setTimeout(enterSaver, 80) } }); }
+      else toast(r.reason === 'missing' ? 'Sakinisha app kwa installer ili screen saver ipatikane.' : 'Fungua mipangilio ya Windows na uchague KalendaUhamiaji.', { type: 'err', title: 'Screen saver haikuwekwa', action: { label: 'Fungua mipangilio', fn: () => desk.openScreensaverSettings() } });
+      return refreshSaverStatus();
+    }
+    const P = cap?.Plugins.KuSaver;
+    if (P) {
+      dreamPending = true;
+      toast('Gusa "Current screen saver", chagua "Kalenda ya Uhamiaji", kisha rudi hapa.', { type: 'info', title: 'Hatua moja tu', icon: '👆', ms: 7000 });
+      setTimeout(() => P.openDreamSettings().catch(() => toast('Fungua Settings > Display > Screen saver.', { type: 'warn', title: 'Fungua mwenyewe' })), 900);
+      return;
+    }
+    setTimeout(enterSaver, 80);
+  };
+  if (cap && cap.Plugins.App) cap.Plugins.App.addListener('appStateChange', s => { if (s.isActive && dreamPending) { dreamPending = false; refreshSaverStatus(true).then(ok => { if (!ok) toast('Hukuchagua Kalenda ya Uhamiaji. Jaribu tena ukipenda.', { type: 'warn', title: 'Screen saver bado haijawekwa' }); }); } });
+  $('#svTry').onclick = () => setTimeout(enterSaver, 80);
+  $('#svWait').onchange = async e => {
+    S.settings.svWait = +e.target.value; save();
+    if (desk && desk.setScreensaver) { const st = await desk.screensaverStatus().catch(() => null); if (st && st.set) { const r = await desk.setScreensaver({ timeoutSec: S.settings.svWait * 60 }); if (r.ok) { toast(`Itajiwasha baada ya ${SV_LABEL(S.settings.svWait)}.`, { title: 'Muda umebadilishwa', icon: '⏱' }); return refreshSaverStatus(); } } }
+    toast(`Bonyeza "Weka kama Screen Saver" ili kuutumia.`, { type: 'info', title: `Muda: ${SV_LABEL(S.settings.svWait)}`, icon: '⏱' });
+  };
+  function refreshWpPrev(p) {
+    const c = p ? { p } : currentPhoto(); if (!c) return;
+    $('#wpPrev').style.backgroundImage = $('#svPrev').style.backgroundImage = `url("${c.p.url.replace(/"/g, '%22')}")`;
+    $('#wpPrevLoc').textContent = c.p.title ? '📍 ' + c.p.title : '';
+  }
+  const setupNudge = () => setTimeout(() => toast('Weka mbuga za Tanzania kama screen saver na wallpaper ya kifaa chako.', { type: 'info', title: 'Pamba kifaa chako', icon: '✨', action: { label: 'Weka sasa', fn: () => go('settings') }, ms: 9000 }), 1800);
+  $('#nameForm').onsubmit = e => { e.preventDefault(); setName($('#nameIn').value); $('#nameDlg').hidden = true; renderSettings(); if (S.settings.name) toast('Salamu zako sasa zitakuwa na jina lako.', { title: `Karibu, ${ownerName()}!`, icon: '👋' }); setupNudge(); };
+  $('#nameSkip').onclick = () => { S.nameAsked = 1; save(); $('#nameDlg').hidden = true; toast('Unaweza kuweka jina lako baadaye kwenye Mipangilio.', { type: 'info', title: 'Sawa', icon: '👌' }); setupNudge(); };
+  $('#h24').onchange = e => { S.settings.h24 = e.target.checked; save(); lastMinute = -1; render(); tick(); toast(e.target.checked ? 'Mfano: 18:30' : 'Mfano: 6:30 PM', { type: 'info', title: e.target.checked ? 'Saa 24' : 'Saa 12 (AM/PM)', icon: '🕕' }); };
+  $('#showSec').onchange = e => { S.settings.showSec = e.target.checked; save(); toast('', { type: 'info', title: e.target.checked ? 'Sekunde zitaonyeshwa' : 'Sekunde zimefichwa', icon: '⏱' }); };
+  $('#idleMin').onchange = e => { S.settings.idleMin = +e.target.value; save(); toast(+e.target.value ? 'Skrini nzima itafunguka baada ya ' + e.target.selectedOptions[0].textContent + ' bila kutumia app.' : 'Skrini nzima haitafunguka yenyewe.', { type: 'info', title: 'Skrini nzima', icon: '🖥' }); };
+  $('#keepAwake').onchange = e => { S.settings.keepAwake = e.target.checked; save(); toast('', { type: 'info', title: e.target.checked ? 'Skrini haitazima kwenye skrini nzima' : 'Skrini itazima kama kawaida', icon: '💡' }); };
+  $('#autoStart').onchange = e => { S.settings.autoStart = e.target.checked; save(); desk && desk.setAutoStart(e.target.checked); toast(e.target.checked ? 'Alarm zitalia hata ukisahau kufungua app.' : 'Fungua app mwenyewe ili alarm zilie.', { type: e.target.checked ? 'ok' : 'warn', title: e.target.checked ? 'Itaanza pamoja na Windows' : 'Haitaanza na Windows', icon: '🚀' }); };
+  const SND = { kengele: 'Kengele', digital: 'Digital', taratibu: 'Taratibu' };
+  $('#soundSel').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.sound = b.dataset.v; save(); renderSettings(); playOnce(b.dataset.v); toast(SND[b.dataset.v], { title: 'Sauti ya alarm imechaguliwa', icon: '🔊' }); };
+  $('#testSound').onclick = () => { playOnce(S.settings.sound); toast(SND[S.settings.sound], { type: 'info', title: 'Inacheza sauti', icon: '▶' }); };
+  $('#saveUrls').onclick = () => { S.settings.urls = $('#urlList').value.split(/\s+/).map(s => s.trim()).filter(s => /^(https?:|file:|data:)/.test(s)); save(); toast(`Viungo ${S.settings.urls.length} vya picha`, { title: 'Viungo vimehifadhiwa', icon: '🔗' }); loadPhotos(); };
+  $('#pickFolder').onclick = async () => { if (!desk) return; const r = await desk.pickFolder(); if (!r) return; S.settings.folder = r.folder; S.settings.photoSrc = 'folder'; save(); renderSettings(); toast(r.folder, { title: `Picha ${r.files.length} zimepatikana`, icon: '📁' }); loadPhotos(); };
   $('#winSaver').onclick = () => desk && desk.openScreensaverSettings();
-  $('#askNotif').onclick = async () => { if (cap?.Plugins.LocalNotifications) { const r = await cap.Plugins.LocalNotifications.requestPermissions(); toast(r.display === 'granted' ? 'Taarifa zimeruhusiwa ✓' : 'Taarifa hazijaruhusiwa'); syncNative(); } };
+  $('#askNotif').onclick = async () => { if (cap?.Plugins.LocalNotifications) { const r = await cap.Plugins.LocalNotifications.requestPermissions(); toast(r.display === 'granted' ? 'Alarm na vikumbusho vitalia hata app ikiwa imefungwa.' : 'Ruhusu kwenye Settings > Apps > Kalenda ya Uhamiaji > Notifications.', r.display === 'granted' ? { title: 'Taarifa zimeruhusiwa', icon: '🔔' } : { type: 'err', title: 'Taarifa hazijaruhusiwa' }); syncNative(); } };
 
   function shrink(file, max, type = 'image/jpeg', q = .86) {
     return new Promise(res => {
@@ -607,19 +686,19 @@
   $('#upFiles').onchange = async e => {
     const files = [...e.target.files]; let n = 0;
     for (const f of files) { const r = await shrink(f, 2400); if (r && r.blob) { await idb.put({ id: uid(), blob: r.blob }); n++; } }
-    e.target.value = ''; S.settings.photoSrc = 'uploads'; save(); renderSettings(); loadPhotos(); toast(`Picha ${n} zimeongezwa`);
+    e.target.value = ''; S.settings.photoSrc = 'uploads'; save(); renderSettings(); loadPhotos(); toast('Zitaonekana kwenye skrini ya nyumbani na screen saver.', { title: `Picha ${n} zimeongezwa`, icon: '🖼' });
   };
-  $('#clearUploads').onclick = async () => { if (!confirm('Futa picha zote ulizopakia?')) return; await idb.clear(); renderSettings(); loadPhotos(); };
-  $('#logoFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await shrink(f, 320, 'image/png'); if (r) { S.settings.logo = r.url; save(); renderSettings(); toast('Nembo imewekwa'); } e.target.value = ''; };
-  $('#logoClear').onclick = () => { S.settings.logo = ''; save(); renderSettings(); };
+  $('#clearUploads').onclick = async () => { if (!confirm('Futa picha zote ulizopakia?')) return; await idb.clear(); renderSettings(); loadPhotos(); toast('', { type: 'warn', title: 'Picha ulizopakia zimefutwa', icon: '🗑' }); };
+  $('#logoFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const r = await shrink(f, 320, 'image/png'); if (r) { S.settings.logo = r.url; save(); renderSettings(); toast('Itaonekana juu kwenye skrini nzima.', { title: 'Nembo imewekwa', icon: '🏷' }); } e.target.value = ''; };
+  $('#logoClear').onclick = () => { S.settings.logo = ''; save(); renderSettings(); toast('', { type: 'info', title: 'Nembo imeondolewa', icon: '🏷' }); };
   $('#exportData').onclick = () => {
     const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `kalenda-uhamiaji-${ymd(new Date())}.json`; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `kalenda-uhamiaji-${ymd(new Date())}.json`; a.click(); toast(`Kazi ${S.items.length} zimehifadhiwa kwenye faili.`, { title: 'Nakala imepakuliwa', icon: '💾' });
   };
   $('#importData').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
-    try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.items)) throw 0; S = { items: o.items, settings: Object.assign({}, defaults.settings, o.settings) }; save(); render(); renderSettings(); loadPhotos(); toast('Data imerudishwa ✓'); }
-    catch (err) { toast('Faili si sahihi'); }
+    try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.items)) throw 0; S = { items: o.items, settings: Object.assign({}, defaults.settings, o.settings) }; save(); render(); renderSettings(); loadPhotos(); toast(`Kazi ${S.items.length} zimerudishwa.`, { title: 'Data imerudishwa', icon: '📂' }); }
+    catch (err) { toast('Chagua faili la .json ulilopakua kutoka kwenye app hii.', { type: 'err', title: 'Faili si sahihi' }); }
     e.target.value = '';
   };
 
@@ -629,6 +708,7 @@
     view = v;
     $$('.nav[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
     $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+    if (v === 'settings') { refreshSaverStatus(); refreshWpPrev(); }
     render();
   }
   $$('.nav[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));

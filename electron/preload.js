@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('kuDesk', {
   setFullScreen: on => ipcRenderer.send('ku:fullscreen', on),
   focus: alarm => ipcRenderer.send('ku:focus', !!alarm),
   setAutoStart: on => ipcRenderer.send('ku:autostart', !!on),
+  setScreensaver: opt => ipcRenderer.invoke('ku:setSaver', opt),
+  screensaverStatus: () => ipcRenderer.invoke('ku:saverStatus'),
   openScreensaverSettings: () => ipcRenderer.send('ku:winSaver'),
   userName: () => ipcRenderer.sendSync('ku:userName'),
   setWallpaper: dataUrl => ipcRenderer.invoke('ku:setWallpaper', dataUrl),

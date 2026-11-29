@@ -37,7 +37,21 @@ public class KuSaverPlugin extends Plugin {
         call.resolve();
     }
 
-    /** Inaweka picha (JPEG base64) kama wallpaper ya skrini kuu na ya kufunga. */
+    /** Je, Kalenda ya Uhamiaji ndiyo screen saver iliyochaguliwa? */
+    @PluginMethod
+    public void dreamStatus(PluginCall call) {
+        com.getcapacitor.JSObject r = new com.getcapacitor.JSObject();
+        try {
+            String comp = Settings.Secure.getString(getContext().getContentResolver(), "screensaver_components");
+            int en = Settings.Secure.getInt(getContext().getContentResolver(), "screensaver_enabled", 1);
+            r.put("ours", comp != null && comp.contains(getContext().getPackageName()));
+            r.put("enabled", en == 1);
+            r.put("known", true);
+        } catch (Exception e) { r.put("known", false); r.put("ours", false); r.put("enabled", false); }
+        call.resolve(r);
+    }
+
+    /** Inaweka picha (JPEG base64) kama wallpaper: which = "home" | "lock" | "both". */
     @PluginMethod
     public void setWallpaper(PluginCall call) {
         String data = call.getString("data");
@@ -47,7 +61,7 @@ public class KuSaverPlugin extends Plugin {
                 byte[] b = Base64.decode(data, Base64.DEFAULT);
                 Bitmap bmp = BitmapFactory.decodeByteArray(b, 0, b.length);
                 if (bmp == null) { call.reject("Picha si sahihi"); return; }
-                apply(getContext(), bmp);
+                apply(getContext(), bmp, call.getString("which", "both"));
                 call.resolve();
             } catch (Exception e) { call.reject("Imeshindikana: " + e.getMessage()); }
         }).start();
@@ -62,7 +76,7 @@ public class KuSaverPlugin extends Plugin {
         if (on) {
             JSArray items = call.getArray("items");
             c.getSharedPreferences(WallpaperWorker.PREFS, Context.MODE_PRIVATE).edit()
-                .putString("items", items == null ? "[]" : items.toString()).apply();
+                .putString("items", items == null ? "[]" : items.toString()).putString("which", call.getString("which", "both")).apply();
             PeriodicWorkRequest req = new PeriodicWorkRequest.Builder(WallpaperWorker.class, 30, TimeUnit.MINUTES).build();
             wm.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, req);
         } else {
@@ -71,9 +85,12 @@ public class KuSaverPlugin extends Plugin {
         call.resolve();
     }
 
-    static void apply(Context c, Bitmap bmp) throws Exception {
+    static void apply(Context c, Bitmap bmp) throws Exception { apply(c, bmp, c.getSharedPreferences(WallpaperWorker.PREFS, Context.MODE_PRIVATE).getString("which", "both")); }
+
+    static void apply(Context c, Bitmap bmp, String which) throws Exception {
         WallpaperManager wm = WallpaperManager.getInstance(c);
-        if (Build.VERSION.SDK_INT >= 24) wm.setBitmap(bmp, null, true, WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK);
+        int f = "home".equals(which) ? WallpaperManager.FLAG_SYSTEM : "lock".equals(which) ? WallpaperManager.FLAG_LOCK : (WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK);
+        if (Build.VERSION.SDK_INT >= 24) wm.setBitmap(bmp, null, true, f);
         else wm.setBitmap(bmp);
     }
 }

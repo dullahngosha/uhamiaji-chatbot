@@ -48,6 +48,7 @@
           <div class="week" id="hWeek"></div>
           <div class="hero-act">
             <button class="btn gold big" id="heroSaver"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Washa </span>Screen Saver</button>
+            <button class="btn glass big" id="heroWall"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg><span>Weka </span>Wallpaper</button>
             <button class="btn glass big" id="heroChat"><img src="hamahama/assets/mr-hamahama.png" alt=""><span>Uliza </span>Mr. HamaHama</button>
           </div>
         </div>
@@ -122,16 +123,34 @@
     <!-- MIPANGILIO -->
     <section class="view" id="v-settings">
       <div class="settings">
+        <div class="card setup">
+          <div class="setup-h"><h3>Screen Saver na Wallpaper</h3><p class="hint">Mbuga za Tanzania kwenye kifaa chako hata ukiwa hautumii app.</p></div>
+          <div class="setup-grid">
+            <div class="stile">
+              <div class="sprev" id="svPrev"><div class="sprev-in"><small>Habari, karibu</small><b>18:30</b><i></i></div></div>
+              <h4>🖥️ Screen Saver</h4>
+              <p class="hint desk-only">Kompyuta ikikaa bila kutumika, skrini nzima ya saa, jina lako na mbuga hujiwasha.</p>
+              <p class="hint and-only">Simu ikiwa kwenye chaji, inaonyesha saa, jina lako na mbuga za Tanzania.</p>
+              <div class="st-status" id="svStatus"></div>
+              <label class="row desk-only">Ijiwashe baada ya <select id="svWait"><option value="1">dakika 1</option><option value="2">dakika 2</option><option value="3">dakika 3</option><option value="5">dakika 5</option><option value="10">dakika 10</option><option value="15">dakika 15</option><option value="30">dakika 30</option><option value="60">saa 1</option></select></label>
+              <div class="actions"><button type="button" class="btn gold" id="svSet">Weka kama Screen Saver</button><button type="button" class="btn ghost" id="svTry">▶ Jaribu sasa</button></div>
+              <button type="button" class="linkbtn desk-only" id="winSaver">Fungua mipangilio ya Screen Saver ya Windows</button>
+            </div>
+            <div class="stile">
+              <div class="sprev wp" id="wpPrev"><span id="wpPrevLoc"></span></div>
+              <h4>🖼️ Wallpaper</h4>
+              <p class="hint desk-only">Picha ya mbuga inayoonekana sasa, pamoja na 📍 jina la mahali, inakuwa background ya desktop yako.</p>
+              <p class="hint and-only">Picha ya mbuga inayoonekana sasa, pamoja na 📍 jina la mahali, inakuwa background ya simu yako.</p>
+              <div class="seg and-only" id="wpWhich"><button data-v="home">Nyumbani</button><button data-v="lock">Lock screen</button><button data-v="both">Zote</button></div>
+              <label class="row"><input type="checkbox" id="wallAuto"> Ibadilike yenyewe kila dakika 30</label>
+              <div class="actions"><button type="button" class="btn gold" id="wallNow">Weka kama Wallpaper</button></div>
+            </div>
+          </div>
+        </div>
         <div class="card">
           <h3>Mwenye kifaa</h3>
           <p class="hint">Jina hili linaonekana kwenye salamu ya skrini ya nyumbani na screen saver.</p>
           <label class="row">Jina lako <input id="ownerName" maxlength="40" placeholder="mf. Amina Juma"></label>
-        </div>
-        <div class="card">
-          <h3>Wallpaper</h3>
-          <p class="hint">Weka picha ya mbuga inayoonekana sasa kama wallpaper ya kompyuta au simu, pamoja na jina la mahali ilipopigwa.</p>
-          <label class="row"><input type="checkbox" id="wallAuto"> Badilisha wallpaper yenyewe kila picha inapobadilika</label>
-          <div class="actions"><button type="button" class="btn gold" id="wallNow">Weka wallpaper sasa</button></div>
         </div>
         <div class="card">
           <h3>Picha za mandhari</h3>
@@ -157,18 +176,14 @@
           <label class="row">Badilisha picha kila <select id="slideSec"><option value="30">sekunde 30</option><option value="60">dakika 1</option><option value="300">dakika 5</option><option value="900">dakika 15</option><option value="1800">dakika 30</option><option value="3600">saa 1</option></select></label>
         </div>
         <div class="card">
-          <h3>Saa na Screen saver</h3>
+          <h3>Saa na skrini nzima</h3>
           <label class="row"><input type="checkbox" id="h24"> Saa 24 (bila AM/PM)</label>
           <label class="row"><input type="checkbox" id="showSec"> Onyesha sekunde</label>
           <label class="row">Fungua skrini nzima baada ya kukaa bila kutumia: <select id="idleMin"><option value="0">Hapana</option><option value="1">dakika 1</option><option value="2">dakika 2</option><option value="3">dakika 3</option><option value="5">dakika 5</option><option value="10">dakika 10</option><option value="15">dakika 15</option></select></label>
           <div class="desk-only">
             <label class="row"><input type="checkbox" id="autoStart"> Anza pamoja na Windows (alarm zifanye kazi hata app ikifungwa)</label>
-            <button class="btn" id="winSaver">Fungua mipangilio ya Screen Saver ya Windows</button>
-            <p class="hint">Kwenye orodha chagua "KalendaUhamiaji". Installer imeshaiweka.</p>
           </div>
           <div class="and-only">
-            <button class="btn gold" id="dreamSet">Weka kama Screen Saver ya simu</button>
-            <p class="hint">Chagua "Kalenda ya Uhamiaji" kwenye orodha ya Screen saver. Simu ikiwa kwenye chaji, saa, picha na tips zitaonekana kwenye skrini nzima.</p>
             <label class="row"><input type="checkbox" id="keepAwake"> Skrini isizime ikiwa kwenye hali ya skrini nzima</label>
             <button class="btn" id="askNotif">Ruhusu taarifa (notifications) za alarm</button>
           </div>
@@ -255,7 +270,7 @@
   </form>
 </div>
 
-<div id="toast"></div>
+<div id="toasts" aria-live="polite"></div>
 
 <script src="js/data.js"></script>
 <script src="js/scenes.js"></script>

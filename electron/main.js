@@ -140,6 +140,32 @@ ipcMain.handle('ku:setWallpaper', async (e, dataUrl) => {
     p.on('exit', code => res(code === 0)); p.on('error', () => res(false));
   });
 });
+/* ---------- Screen saver ya Windows: weka moja kwa moja ---------- */
+const SCR = () => path.join(path.dirname(process.execPath), 'KalendaUhamiaji.scr');
+function runPs(ps, env) {
+  return new Promise(res => {
+    let out = '';
+    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { env: Object.assign({}, process.env, env || {}), windowsHide: true });
+    p.stdout.on('data', d => { out += d; }); p.on('exit', code => res({ code, out: out.trim() })); p.on('error', () => res({ code: -1, out: '' }));
+  });
+}
+ipcMain.handle('ku:setSaver', async (e, opt) => {
+  if (process.platform !== 'win32') return { ok: false, reason: 'platform' };
+  if (!fs.existsSync(SCR())) return { ok: false, reason: 'missing' };
+  const secs = Math.max(60, Math.min(3600, Math.round(+(opt && opt.timeoutSec) || 300)));
+  const ps = "$ErrorActionPreference='Stop'; $p=(New-Object -ComObject Scripting.FileSystemObject).GetFile($env:KU_SCR).ShortPath; " +
+    "$k='HKCU:\\Control Panel\\Desktop'; Set-ItemProperty $k -Name 'SCRNSAVE.EXE' -Value $p; Set-ItemProperty $k -Name ScreenSaveActive -Value '1'; Set-ItemProperty $k -Name ScreenSaveTimeOut -Value $env:KU_SECS; " +
+    "Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class KuSs { [DllImport(\"user32.dll\")] public static extern int SystemParametersInfo(int a, int b, int c, int d); }'; " +
+    "[void][KuSs]::SystemParametersInfo(17, 1, 0, 3); [void][KuSs]::SystemParametersInfo(15, [int]$env:KU_SECS, 0, 3); 'OK'";
+  const r = await runPs(ps, { KU_SCR: SCR(), KU_SECS: String(secs) });
+  return { ok: r.code === 0 && /OK/.test(r.out), timeoutSec: secs };
+});
+ipcMain.handle('ku:saverStatus', async () => {
+  if (process.platform !== 'win32') return { set: false, platform: false };
+  const r = await runPs("$k=Get-ItemProperty 'HKCU:\\Control Panel\\Desktop'; ($k.'SCRNSAVE.EXE') + '|' + $k.ScreenSaveActive + '|' + $k.ScreenSaveTimeOut");
+  const [exe = '', act = '', to = ''] = r.out.split('|');
+  return { set: /kalend/i.test(exe) && act.trim() === '1', timeoutSec: +to || 0, installed: fs.existsSync(SCR()), platform: true };
+});
 ipcMain.on('ku:winSaver', () => { spawn('control.exe', ['desk.cpl,,@screensaver'], { detached: true, stdio: 'ignore' }).unref(); });
 
 /* ---------- Kuanza ---------- */

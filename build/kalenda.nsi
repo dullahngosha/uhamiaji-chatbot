@@ -7,7 +7,7 @@ SetCompressor /SOLID lzma
 
 !define APPNAME "Kalenda ya Uhamiaji"
 !define EXE "KalendaUhamiaji.exe"
-!define VERSION "1.2.0"
+!define VERSION "1.3.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\KalendaUhamiaji"
 !ifndef SRC
   !define SRC "..\dist\win-unpacked"
@@ -22,7 +22,7 @@ InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
 InstallDirRegKey HKCU "Software\KalendaUhamiaji" "InstallDir"
 RequestExecutionLevel user
 BrandingText "Uhamiaji, Usalama na Maendeleo"
-VIProductVersion "1.2.0.0"
+VIProductVersion "1.3.0.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "FileDescription" "Installer ya ${APPNAME}"
 VIAddVersionKey "FileVersion" "${VERSION}"
