@@ -624,3 +624,4 @@ body.is-wall .wl-place:not([hidden]){all:unset;box-sizing:border-box;position:fi
 .wl-place:hover,.wl-place.hot,#wall.near .wl-place{background:rgba(6,20,28,.55);border-color:rgba(255,255,255,.4)}
 .wl-place:hover .wp-go,.wl-place.hot .wp-go{opacity:1;transform:none}
 @media (max-width:760px),(orientation:portrait){body.is-wall .wl-place:not([hidden]){left:5vw;right:5vw;max-width:none;bottom:max(12vh,96px)}.wl-place .wp-go{opacity:1;transform:none}}
+@media (max-width:900px){body:not(.is-wall):not(.saving) .made{bottom:calc(72px + var(--safe-b,0px));right:12px;opacity:.85}}
