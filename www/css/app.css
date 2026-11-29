@@ -89,7 +89,7 @@ main{flex:1;position:relative;overflow:hidden}
 .tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
 .tog.on{background:var(--green)}.tog.on::after{left:23px}
 .tip,.jirani{position:relative;overflow:hidden}
-.tip .kick,.jirani .kick{font:800 11px Outfit;letter-spacing:2.5px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.tip .kick,.jirani .kick{font:700 12px Outfit;letter-spacing:.3px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .tip h4,.jirani h4{font:800 18px/1.25 Outfit;margin-bottom:6px}
 .tip p,.jirani p{font-size:14px;line-height:1.55;color:rgba(240,244,255,.85)}
 .tip .emo{position:absolute;right:16px;top:12px;font-size:42px;opacity:.9}
@@ -262,7 +262,7 @@ body.saving .photo-cap{display:none}
    cheupe chenye blur, maandishi meupe yenye kivuli kwa kontrasti.
    ===================================================================== */
 :root{
-  --g1:#2b5cff; --g2:#7c3aed; --g3:#00a3dd; --g4:#1eb53a;
+  --g1:#2b5cff; --g2:#0e7490; --g3:#00a3dd; --g4:#1eb53a;
   --glass:rgba(255,255,255,.16); --glass2:rgba(255,255,255,.14); --glass-strong:rgba(255,255,255,.24);
   --line:rgba(255,255,255,.34); --line2:rgba(255,255,255,.55);
   --txt:#fff; --mut:rgba(255,255,255,.86);
@@ -274,7 +274,7 @@ html,body{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3)
 h1,h2,h3,h4,.clock,.sv-clock,.date,.sv-date{font-family:Outfit,Poppins,sans-serif}
 
 /* Mandhari: gradient + maduara ya rangi, picha juu yake kwa uangavu */
-#bg{background:linear-gradient(135deg,var(--g1) 0%,#5b3df5 45%,var(--g2) 65%,var(--g3) 100%)}
+#bg{background:linear-gradient(135deg,var(--g1) 0%,#1d4ed8 45%,var(--g2) 65%,var(--g3) 100%)}
 #bg::before,#bg::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;z-index:0;animation:blob 26s ease-in-out infinite alternate}
 #bg::before{width:52vmax;height:52vmax;left:-14vmax;top:-18vmax;background:radial-gradient(circle,#00d4ff,transparent 65%)}
 #bg::after{width:46vmax;height:46vmax;right:-12vmax;bottom:-16vmax;background:radial-gradient(circle,#ffcf3f,transparent 62%);animation-delay:-9s}
@@ -470,7 +470,7 @@ body.real-photo #bg .fx{opacity:1}
 .tst-x{flex:none;align-self:flex-start;border:0;background:none;color:#6b7785;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
 .tst-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--tc);transform-origin:left;animation:tstBar linear forwards;opacity:.85}
 .tst.hold .tst-bar{animation-play-state:paused}
-.t-ok{--tc:#16a34a}.t-info{--tc:#2563eb}.t-warn{--tc:#d97706}.t-err{--tc:#dc2626}.t-alarm{--tc:#7c3aed}
+.t-ok{--tc:#16a34a}.t-info{--tc:#2563eb}.t-warn{--tc:#d97706}.t-err{--tc:#dc2626}.t-alarm{--tc:#b45309}
 .t-ok .tst-ic,.t-info .tst-ic,.t-warn .tst-ic,.t-err .tst-ic,.t-alarm .tst-ic{background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 75%,#fff),var(--tc))}
 @keyframes tstIn{from{opacity:0;transform:translateX(40px) scale(.94)}to{opacity:1;transform:none}}
 @keyframes tstOut{to{opacity:0;transform:translateX(50px) scale(.96);margin-top:-64px}}
@@ -497,3 +497,15 @@ body.real-photo #bg .fx{opacity:1}
 .linkbtn{background:none;border:0;color:inherit;opacity:.8;text-decoration:underline;font:500 13px Poppins,sans-serif;cursor:pointer;text-align:left;padding:2px 0}
 #wpWhich{margin:2px 0}
 @media (max-width:900px){.setup-grid{grid-template-columns:1fr}.hero-act .btn.big{padding:12px 10px}}
+
+/* v1.3: punguza mapambo, ikoni za mstari, rangi tulivu */
+.stile h4{display:flex;align-items:center;gap:8px}.stile h4 svg{width:20px;height:20px;opacity:.9}
+.tst-ic svg{width:21px;height:21px}
+.t-alarm{--tc:#b45309}
+.card.setup{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.42)}
+.ring-box{background:linear-gradient(170deg,rgba(255,255,255,.3),rgba(15,60,45,.55))!important}
+.ring-ico svg{width:58px;height:58px;color:#fcd116}
+.ring-ico{animation:shake .5s 3}
+.name-sheet .wave{width:64px;height:64px;border-radius:50%;background:#fff;padding:5px;animation:none;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.tst-ic{box-shadow:none}
+
