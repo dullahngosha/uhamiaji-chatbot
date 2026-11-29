@@ -456,3 +456,4 @@ body.real-photo #bg .fx{opacity:1}
   linear-gradient(160deg,rgba(43,92,255,.10) 0%,rgba(124,58,237,.05) 50%,rgba(0,163,221,.08) 100%),
   linear-gradient(0deg,rgba(10,16,40,.55) 0%,rgba(10,16,40,0) 42%),
   linear-gradient(90deg,rgba(10,16,40,.38) 0%,rgba(10,16,40,0) 55%)}
+#ownerName{flex:1;max-width:340px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;outline:none}#ownerName::placeholder{color:rgba(255,255,255,.7)}
