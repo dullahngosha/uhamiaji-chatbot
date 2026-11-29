@@ -26,6 +26,18 @@ public class KuSaverPlugin extends Plugin {
     static final String WORK = "ku-wallpaper";
 
     @PluginMethod
+    public void openUrl(PluginCall call) {
+        String u = call.getString("url", "");
+        if (!u.startsWith("https://www.google.com/maps/")) { call.reject("url"); return; }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+
+    @PluginMethod
     public void openDreamSettings(PluginCall call) {
         try {
             Intent i = new Intent(Settings.ACTION_DREAM_SETTINGS);

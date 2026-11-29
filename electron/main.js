@@ -235,6 +235,7 @@ ipcMain.handle('ku:setLiveWall', async (e, on) => {
   return { ok, on: ok };
 });
 ipcMain.handle('ku:liveWallStatus', () => ({ on: !!(wallWin && !wallWin.isDestroyed() && wallProc), supported: process.platform === 'win32' && fs.existsSync(KUWALL()) }));
+ipcMain.on('ku:openUrl', (e, u) => { if (/^https:\/\/www\.google\.com\/maps\//.test(u)) shell.openExternal(u); });
 ipcMain.on('ku:wallAction', (e, a) => {
   if (!win) return;
   win.show(); win.focus();

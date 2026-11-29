@@ -54,6 +54,7 @@ public class KuLiveWallpaper extends WallpaperService {
         long hotUntil;
         final List<RectF> hitR = new ArrayList<>();
         final List<String> hitA = new ArrayList<>();
+        String curTitle = "", curArea = "", curBy = "";
         boolean downWasHot;
 
         final Paint bmpP = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
@@ -134,6 +135,12 @@ public class KuLiveWallpaper extends WallpaperService {
         }
 
         void open(String a) {
+            if (a.startsWith("map:")) {
+                Intent m = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode(a.substring(4) + ", Tanzania")));
+                m.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { startActivity(m); } catch (Exception ignored) {}
+                return;
+            }
             Intent i = new Intent(KuLiveWallpaper.this, MainActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             i.putExtra("ku_open", a);
@@ -161,6 +168,7 @@ public class KuLiveWallpaper extends WallpaperService {
                 if (b == null) continue;
                 if (prev != null && prev != cur) prev.recycle();
                 prev = cur; cur = b; curKey = key; fadeAt = SystemClock.uptimeMillis();
+                curTitle = p.optString("title", p.optString("t", "")); curArea = p.optString("area", p.optString("a", "")); curBy = p.optString("by", "");
                 return;
             }
         }
@@ -323,6 +331,8 @@ public class KuLiveWallpaper extends WallpaperService {
             txt.setColor(Color.argb((int) (255 * a), 255, 255, 255));
             c.drawText(chip, cr.left + u * 6, cr.centerY() + u * 1.15f, txt);
             hitR.add(cr); hitA.add("hamahama");
+            RectF pr = WallpaperWorker.drawPlace(c, W, H, u, curTitle, curArea, curBy, 255);
+            if (pr != null) { hitR.add(pr); hitA.add("map:" + curTitle); }
             drawMade(c, u);
         }
 

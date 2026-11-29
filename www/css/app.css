@@ -410,7 +410,7 @@ html .hh-panel,html .hh-panel *{font-family:Poppins,system-ui,sans-serif}
 .slide.alt.show{animation:kb2 46s ease-in-out infinite alternate}
 .loc-badge{position:fixed;right:22px;top:18px;text-align:right;z-index:3;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease}
 .loc-badge.in{opacity:1;transform:none}
-.loc-badge .pin{display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.38);box-shadow:0 8px 30px rgba(0,0,0,.25);color:#fff;font:600 13px Poppins}
+.loc-badge .pin{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.38);box-shadow:0 8px 30px rgba(0,0,0,.25);color:#fff;font:600 13px Poppins}
 .loc-badge .pin i{font-style:normal;animation:pinBob 2.6s ease-in-out infinite}
 .loc-badge .pin b{font:700 14px Outfit;letter-spacing:.3px}
 .loc-badge .pin span{opacity:.8;font-weight:400;padding-left:8px;border-left:1px solid rgba(255,255,255,.35)}
@@ -608,3 +608,19 @@ body.is-wall #wall{display:block;position:fixed;inset:0;z-index:5;pointer-events
 @keyframes madeBeat{0%,60%,100%{transform:scale(1)}30%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.made svg{animation:none}}
 @media (max-width:760px){.made{right:14px;bottom:calc(10px + env(safe-area-inset-bottom));font-size:10px}.photo-cap{bottom:calc(30px + env(safe-area-inset-bottom))}}
+
+/* ===== mahali pa picha + ramani ===== */
+.loc-badge .pin svg{width:15px;height:15px;flex:none;fill:#ff5a4f;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+.loc-badge .pin svg circle{fill:#fff}
+.loc-badge .pin[data-map]:hover{background:rgba(255,255,255,.26)}
+.wl-place{display:none}
+body.is-wall .wl-place:not([hidden]){all:unset;box-sizing:border-box;position:fixed;left:6vw;bottom:max(9vh,84px);display:flex;align-items:center;gap:12px;max-width:min(560px,60vw);padding:10px 18px 10px 12px;border-radius:16px;background:rgba(6,20,28,.34);backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;pointer-events:auto;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:background .3s,border-color .3s}
+.wl-place svg{width:26px;height:26px;flex:none;fill:#ff5a4f;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));animation:pinBob 2.6s ease-in-out infinite}
+.wl-place svg circle{fill:#fff}
+.wl-place .wp-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.wl-place b{font:700 17px/1.15 Outfit,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-place em{font:400 12px/1.2 Poppins,sans-serif;font-style:normal;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-place .wp-go{margin-left:6px;padding:6px 12px;border-radius:99px;font:600 11.5px Poppins,sans-serif;color:#0b2a3a;background:#ffd84d;white-space:nowrap;opacity:0;transform:translateX(-4px);transition:opacity .3s,transform .3s}
+.wl-place:hover,.wl-place.hot,#wall.near .wl-place{background:rgba(6,20,28,.55);border-color:rgba(255,255,255,.4)}
+.wl-place:hover .wp-go,.wl-place.hot .wp-go{opacity:1;transform:none}
+@media (max-width:760px),(orientation:portrait){body.is-wall .wl-place:not([hidden]){left:5vw;right:5vw;max-width:none;bottom:max(12vh,96px)}.wl-place .wp-go{opacity:1;transform:none}}

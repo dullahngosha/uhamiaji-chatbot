@@ -73,6 +73,44 @@ public class WallpaperWorker extends Worker {
         String[] dd = {"Jumapili", "Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi"};
         String[] mm = {"Januari", "Februari", "Machi", "Aprili", "Mei", "Juni", "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba"};
         g.drawText(dd[d.get(java.util.Calendar.DAY_OF_WEEK) - 1] + ", " + d.get(java.util.Calendar.DAY_OF_MONTH) + " " + mm[d.get(java.util.Calendar.MONTH)] + " " + d.get(java.util.Calendar.YEAR), x, y + u * 12, p1);
+        drawPlace(g, W, H, u, title, area, by, 255);
         return out;
+    }
+
+    // Kibao cha mahali pa picha chenye alama ya ramani, juu ya vitufe vya simu. Kinarudisha eneo lake.
+    static android.graphics.RectF drawPlace(Canvas g, int W, int H, float u, String title, String area, String by, int alpha) {
+        if (title == null || title.isEmpty()) return null;
+        String t2 = (area == null ? "" : area);
+        if (by != null && !by.isEmpty()) t2 = (t2.isEmpty() ? "" : t2 + "  ·  ") + "Picha: " + by;
+        boolean portrait = H >= W;
+        float f1 = u * (portrait ? 3.9f : 2.0f), f2 = u * (portrait ? 2.6f : 1.35f);
+        Paint a = new Paint(Paint.ANTI_ALIAS_FLAG);
+        a.setTypeface(Typeface.create("sans-serif", Typeface.BOLD)); a.setTextSize(f1);
+        float w1 = a.measureText(title);
+        Paint b = new Paint(Paint.ANTI_ALIAS_FLAG);
+        b.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL)); b.setTextSize(f2);
+        float maxW = W * (portrait ? 0.9f : 0.5f), ip = f1 * 1.9f;
+        float w2 = Math.min(b.measureText(t2), maxW - ip - f1);
+        float bw = Math.min(maxW, ip + Math.max(w1, w2) + f1 * 0.9f), bh = f1 * 2.9f;
+        float px = W * (portrait ? 0.05f : 0.045f), py = H - (portrait ? H * 0.13f : H * 0.12f) - bh;
+        android.graphics.RectF r = new android.graphics.RectF(px, py, px + bw, py + bh);
+        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG); bg.setColor(Color.argb((int) (110 * alpha / 255f), 6, 20, 28));
+        g.drawRoundRect(r, f1 * 0.8f, f1 * 0.8f, bg);
+        bg.setStyle(Paint.Style.STROKE); bg.setStrokeWidth(Math.max(1, u * 0.15f)); bg.setColor(Color.argb((int) (60 * alpha / 255f), 255, 255, 255));
+        g.drawRoundRect(r, f1 * 0.8f, f1 * 0.8f, bg);
+        // alama ya ramani
+        float cx = px + f1 * 0.95f, cy = py + bh * 0.42f, rr = f1 * 0.42f;
+        android.graphics.Path pin = new android.graphics.Path();
+        pin.addArc(new android.graphics.RectF(cx - rr, cy - rr, cx + rr, cy + rr), 150, 240);
+        pin.lineTo(cx, cy + rr * 2.1f); pin.close();
+        Paint pp = new Paint(Paint.ANTI_ALIAS_FLAG); pp.setColor(Color.argb(alpha, 255, 90, 79));
+        g.drawPath(pin, pp); pp.setColor(Color.argb(alpha, 255, 255, 255)); g.drawCircle(cx, cy, rr * 0.4f, pp);
+        a.setColor(Color.argb(alpha, 255, 255, 255)); a.setShadowLayer(f1 * 0.3f, 0, 1, Color.argb(100, 0, 0, 0));
+        g.drawText(title, px + ip, py + bh * 0.47f, a);
+        b.setColor(Color.argb((int) (205 * alpha / 255f), 255, 255, 255));
+        String t = t2;
+        if (b.measureText(t) > w2) { while (t.length() > 1 && b.measureText(t + "…") > w2) t = t.substring(0, t.length() - 1); t += "…"; }
+        g.drawText(t, px + ip, py + bh * 0.8f, b);
+        return r;
     }
 }

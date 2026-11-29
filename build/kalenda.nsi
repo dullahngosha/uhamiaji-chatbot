@@ -63,11 +63,13 @@ Section "Install"
     IfFileExists "$2\KalendaUhamiaji.exe" 0 oldReg
       RMDir /r "$2"
     oldReg:
-    Delete "$DESKTOP\Kalenda ya Uhamiaji.lnk"
-    RMDir /r "$SMPROGRAMS\Kalenda ya Uhamiaji"
     DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\KalendaUhamiaji"
     DeleteRegKey HKCU "Software\KalendaUhamiaji"
   oldDone:
+  ; njia za mkato za jina la zamani zinaondolewa kila mara
+  Delete "$DESKTOP\Kalenda ya Uhamiaji.lnk"
+  Delete "$DESKTOP\Kalenda Uhamiaji.lnk"
+  RMDir /r "$SMPROGRAMS\Kalenda ya Uhamiaji"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "KalendaUhamiaji"
   SetOutPath "$INSTDIR"
   File /r "${SRC}\*.*"

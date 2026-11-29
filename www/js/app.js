@@ -300,12 +300,29 @@
     img.onerror = () => { if (skip < photos.length) { skip++; nextSlide(); } };
     img.src = p.url;
   }
+  // Ramani: kiungo cha Google Maps kwa jina la hifadhi
+  const PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.3 7-12.2A7 7 0 0 0 5 9.8C5 15.7 12 22 12 22z"/><circle cx="12" cy="9.8" r="2.6"/></svg>';
+  const mapUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ', Tanzania');
+  function openMap(q) {
+    const u = mapUrl(q), K = cap && cap.Plugins.KuSaver;
+    if (K && K.openUrl) { K.openUrl({ url: u }).catch(() => window.open(u, '_blank')); return; }
+    if (desk && desk.openUrl) { desk.openUrl(u); return; }
+    window.open(u, '_blank', 'noopener');
+  }
   function setBadge(p) {
     const loc = p.title ? `<b>${esc(p.title)}</b>${p.area ? `<span>${esc(p.area)}</span>` : ''}` : '';
     const credit = p.by ? `Picha: ${esc(p.by)} · ${esc(p.src || '')}` : (p.art ? 'Mchoro hai · Kalenda ya Mjue Jirani Yako' : '');
     ['#photoLoc', '#svLoc'].forEach(sel => { const el = $(sel); if (!el) return; el.classList.remove('in'); void el.offsetWidth; el.innerHTML = loc ? `<div class="pin">${loc}</div><small>${credit}</small>` : ''; if (loc) el.classList.add('in'); });
     $('#photoCap').textContent = ''; $('#svCap').textContent = p.title ? p.title : '';
+    const real = p.title && !p.art;
+    const pb = $('#photoLoc .pin'); if (pb && real) { pb.dataset.map = p.title; pb.title = 'Fungua ' + p.title + ' kwenye Google Maps'; pb.insertAdjacentHTML('afterbegin', PIN_SVG); }
+    const wp = $('#wlPlace'); if (wp) {
+      wp.hidden = !real; if (!real) return;
+      wp.dataset.act = 'map:' + p.title;
+      wp.innerHTML = `${PIN_SVG}<span class="wp-t"><b>${esc(p.title)}</b><em>${esc([p.area, p.by ? 'Picha: ' + p.by : ''].filter(Boolean).join('  ·  '))}</em></span><span class="wp-go">Fungua ramani</span>`;
+    }
   }
+  $('#photoLoc').addEventListener('click', e => { const b = e.target.closest('.pin[data-map]'); if (b) openMap(b.dataset.map); });
 
   /* ---------- Wallpaper ya kompyuta / simu ---------- */
   function renderWallpaper(p) {
@@ -331,6 +348,24 @@
           if ('letterSpacing' in g) g.letterSpacing = '0px';
           g.font = `800 ${Math.round(u * (portrait ? 4.2 : 4.4))}px Outfit, sans-serif`;
           g.fillText(fmtDate(new Date()), x, y + u * 6.2);
+          // mahali pa picha: kibao chenye alama ya ramani, juu ya taskbar
+          if (p.title && !p.art) {
+            const t1 = p.title, t2 = [p.area, p.by ? 'Picha: ' + p.by : ''].filter(Boolean).join('  ·  ');
+            const f1 = Math.round(u * 1.7), f2 = Math.round(u * 1.12), px = portrait ? W * .05 : W * .045;
+            g.font = `700 ${f1}px Outfit, sans-serif`; const w1 = g.measureText(t1).width;
+            g.font = `400 ${f2}px Poppins, sans-serif`; const w2 = g.measureText(t2).width;
+            const ip = u * 3.4, bw2 = ip + Math.max(w1, w2) + u * 2.2, bh = u * 5.6;
+            const by = H - (portrait ? H * .12 : Math.max(H * .1, 96)) - bh, rr = u * 1.4;
+            g.shadowBlur = 0; g.fillStyle = 'rgba(6,20,28,.42)'; g.beginPath();
+            if (g.roundRect) g.roundRect(px, by, bw2, bh, rr); else g.rect(px, by, bw2, bh); g.fill();
+            g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = Math.max(1, u * .08); g.stroke();
+            const cx = px + u * 1.8, cy = by + bh * .44, r = u * .95;
+            g.fillStyle = '#ff5a4f'; g.beginPath(); g.arc(cx, cy, r, Math.PI * .85, Math.PI * .15); g.lineTo(cx, cy + r * 2.1); g.closePath(); g.fill();
+            g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, r * .4, 0, Math.PI * 2); g.fill();
+            g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = u * .6;
+            g.font = `700 ${f1}px Outfit, sans-serif`; g.fillText(t1, px + ip, by + bh * .47);
+            g.font = `400 ${f2}px Poppins, sans-serif`; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(t2, px + ip, by + bh * .8);
+          }
           // sahihi ndogo chini kulia (juu ya taskbar)
           const ms = Math.max(12, Math.round(u * 1.05)), my = H - (portrait ? u * 9 : u * 6.5);
           g.font = `500 ${ms}px Poppins, sans-serif`; g.textAlign = 'right'; g.shadowBlur = ms * .5;
@@ -843,13 +878,14 @@
   }
   function doAction(a) {
     if (!a || typeof a !== 'string') return;
+    if (a.startsWith('map:')) { openMap(a.slice(4)); return; }
     if (a === 'hamahama') { go('home'); setTimeout(openChat, 200); return; }
     if (a.startsWith('item:')) { const it = S.items.find(i => i.id === a.slice(5)); go('tasks'); if (it) setTimeout(() => openForm(it, it.type), 150); return; }
     if (a.startsWith('view:')) go(a.slice(5));
   }
   if (wall) {
-    $('#wall').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (desk && desk.wallAction) desk.wallAction(b.dataset.act); else doAction(b.dataset.act); });
-    if (desk && desk.onWallMouse) desk.onWallMouse(m => { const hot = wallPointer(m.x, m.y, m.over); if (m.click && hot) desk.wallAction(hot.dataset.act); });
+    $('#wall').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a.startsWith('map:')) return openMap(a.slice(4)); if (desk && desk.wallAction) desk.wallAction(a); else doAction(a); });
+    if (desk && desk.onWallMouse) desk.onWallMouse(m => { const hot = wallPointer(m.x, m.y, m.over); if (m.click && hot) { const a = hot.dataset.act; if (a.startsWith('map:')) openMap(a.slice(4)); else desk.wallAction(a); } });
     // data mpya kutoka app kuu (localStorage ile ile)
     const reload = () => { try { const n = JSON.parse(localStorage.getItem(KEY)); if (n) { S.items = n.items || []; Object.assign(S.settings, n.settings || {}); } } catch (e) {} renderWall(); };
     window.addEventListener('storage', e => { if (e.key === KEY) reload(); });
@@ -860,7 +896,7 @@
   // Android: wallpaper inayosonga (KuLiveWallpaper) inapata vikumbusho na picha kutoka hapa
   function syncWall() {
     const K = cap && cap.Plugins.KuSaver; if (!K || !K.setWallData) return;
-    const parks = pinnedParks().map(p => ({ f: p.f, title: p.park, area: p.area || '' }));
+    const parks = pinnedParks().map(p => ({ f: p.f, title: p.park, area: p.area || '', by: p.by || '' }));
     K.setWallData({ json: JSON.stringify({ items: wallItems(3), parks, slotMs: slotMs(), name: ownerName(), h24: !!S.settings.h24, days: D.days, months: D.months, greetings: D.greetings }) }).catch(() => {});
   }
   function takeLaunch() { const K = cap && cap.Plugins.KuSaver; if (K && K.takeLaunch) K.takeLaunch().then(r => { if (r && r.open) doAction(r.open); }).catch(() => {}); }

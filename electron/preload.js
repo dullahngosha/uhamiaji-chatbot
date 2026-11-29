@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('kuDesk', {
   isWall: process.argv.includes('--ku-wall'),
   setLiveWall: on => ipcRenderer.invoke('ku:setLiveWall', !!on),
   liveWallStatus: () => ipcRenderer.invoke('ku:liveWallStatus'),
+  openUrl: u => ipcRenderer.send('ku:openUrl', String(u || '')),
   wallAction: a => ipcRenderer.send('ku:wallAction', String(a || '')),
   onWallMouse: cb => ipcRenderer.on('ku-wall-mouse', (e, m) => cb(m)),
   snapshot: () => ipcRenderer.sendSync('ku:getSnapshot'),
