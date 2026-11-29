@@ -1,0 +1,10 @@
+{
+  "appId": "tz.kalenda.uhamiaji",
+  "appName": "Kalenda ya Uhamiaji",
+  "webDir": "www",
+  "android": { "backgroundColor": "#060C24" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_ku", "iconColor": "#FFD900" },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK", "backgroundColor": "#00000000" }
+  }
+}

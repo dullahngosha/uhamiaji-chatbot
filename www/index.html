@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="sw">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060C24">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: file: capacitor: https:; img-src * data: blob: file:; style-src 'self' 'unsafe-inline'; script-src 'self' file: capacitor:">
+<title>Kalenda ya Uhamiaji</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- Mandhari ya picha zinazozunguka -->
+<div id="bg" aria-hidden="true">
+  <div class="slide" id="slideA"></div>
+  <div class="slide" id="slideB"></div>
+  <div class="shade"></div>
+</div>
+
+<div id="app">
+  <aside class="rail">
+    <div class="brand" title="Kalenda ya Uhamiaji">
+      <div class="brand-mark"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <nav>
+      <button class="nav on" data-view="home" title="Nyumbani"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><b>Nyumbani</b></button>
+      <button class="nav" data-view="cal" title="Kalenda"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg><b>Kalenda</b></button>
+      <button class="nav" data-view="tasks" title="Kazi na Alarm"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/></svg><b>Kazi</b></button>
+      <button class="nav" data-view="learn" title="Elimu ya Uhamiaji"><svg viewBox="0 0 24 24"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11"/><path d="M21.5 9v5"/></svg><b>Elimu</b></button>
+      <button class="nav" data-view="settings" title="Mipangilio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/></svg><b>Mipangilio</b></button>
+    </nav>
+    <button class="nav saver-btn" id="openSaver" title="Skrini nzima (Screen saver)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><b>Skrini</b></button>
+  </aside>
+
+  <main>
+    <!-- NYUMBANI -->
+    <section class="view on" id="v-home">
+      <div class="home-grid">
+        <div class="hero">
+          <div class="org"><span class="flagline"></span>IDARA YA UHAMIAJI · TANZANIA</div>
+          <div class="greet" id="hGreet">Habari</div>
+          <div class="clock"><span id="hTime">--:--</span><small id="hSec"></small><em id="hAmPm"></em></div>
+          <div class="date" id="hDate"></div>
+          <div class="hol" id="hHol"></div>
+          <div class="week" id="hWeek"></div>
+        </div>
+        <div class="side">
+          <div class="card agenda">
+            <div class="card-h"><h3>Ratiba ya Leo</h3><button class="chip add" data-add="kazi">+ Ongeza</button></div>
+            <ul id="hAgenda" class="list"></ul>
+          </div>
+          <div class="card tip" id="hTip"></div>
+          <div class="card jirani" id="hJirani"></div>
+        </div>
+      </div>
+      <div class="photo-cap" id="photoCap"></div>
+    </section>
+
+    <!-- KALENDA -->
+    <section class="view" id="v-cal">
+      <div class="cal-wrap">
+        <div class="card cal">
+          <div class="cal-h">
+            <button class="icon-btn" id="calPrev" aria-label="Mwezi uliopita">‹</button>
+            <h2 id="calTitle"></h2>
+            <button class="icon-btn" id="calNext" aria-label="Mwezi ujao">›</button>
+            <button class="chip" id="calToday">Leo</button>
+          </div>
+          <div class="cal-dow" id="calDow"></div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="legend"><span><i class="dot hl"></i>Sikukuu</span><span><i class="dot kazi"></i>Kazi</span><span><i class="dot kikumbusho"></i>Kikumbusho</span><span><i class="dot alarm"></i>Alarm</span></div>
+        </div>
+        <div class="card day">
+          <div class="card-h"><h3 id="dayTitle"></h3><button class="chip add" id="dayAdd">+ Ongeza</button></div>
+          <div class="hol-banner" id="dayHol"></div>
+          <ul class="list" id="dayList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- KAZI NA ALARM -->
+    <section class="view" id="v-tasks">
+      <div class="card tasks">
+        <div class="card-h">
+          <h2>Kazi, Vikumbusho na Alarm</h2>
+          <div class="btns"><button class="chip add" data-add="kazi">+ Kazi</button><button class="chip add" data-add="kikumbusho">+ Kikumbusho</button><button class="chip add gold" data-add="alarm">+ Alarm</button></div>
+        </div>
+        <div class="tabs" id="taskTabs">
+          <button class="tab on" data-f="all">Zote</button><button class="tab" data-f="kazi">Kazi</button><button class="tab" data-f="kikumbusho">Vikumbusho</button><button class="tab" data-f="alarm">Alarm</button><button class="tab" data-f="done">Zilizokamilika</button>
+        </div>
+        <ul class="list big" id="taskList"></ul>
+      </div>
+    </section>
+
+    <!-- ELIMU -->
+    <section class="view" id="v-learn">
+      <div class="learn">
+        <div class="banner">
+          <div>
+            <div class="kicker">KAMPENI</div>
+            <h2>MJUE JIRANI YAKO</h2>
+            <p>Kumjua Jirani Yako, Ni Kulinda Taifa Lako.</p>
+          </div>
+          <div class="flagbar"></div>
+        </div>
+        <div class="jirani-grid" id="jiraniGrid"></div>
+        <div class="learn-h"><h2>Tips za Uhamiaji</h2><input id="tipSearch" placeholder="Tafuta tip... (mf. pasipoti, viza)"></div>
+        <div class="tip-grid" id="tipGrid"></div>
+        <div class="card quiz" id="quiz"></div>
+        <p class="note">Maudhui haya ni elimu ya jumla. Kwa ada, muda na masharti ya sasa, tembelea www.immigration.go.tz.</p>
+      </div>
+    </section>
+
+    <!-- MIPANGILIO -->
+    <section class="view" id="v-settings">
+      <div class="settings">
+        <div class="card">
+          <h3>Picha za mandhari</h3>
+          <p class="hint">Instagram haitoi njia ya bure ya kuchukua picha moja kwa moja. Pakua picha nzuri kutoka Instagram ya Uhamiaji, kisha ziweke hapa kwa njia moja kati ya hizi.</p>
+          <div class="seg" id="photoSrc">
+            <button data-v="builtin">Picha za msingi</button>
+            <button data-v="folder" class="desk-only">Folda ya picha</button>
+            <button data-v="uploads">Picha nilizopakia</button>
+            <button data-v="urls">Viungo (URL)</button>
+          </div>
+          <div class="src-panel" data-p="folder">
+            <button class="btn" id="pickFolder">Chagua folda...</button> <span class="hint" id="folderInfo"></span>
+          </div>
+          <div class="src-panel" data-p="uploads">
+            <label class="btn">Pakia picha<input type="file" id="upFiles" accept="image/*" multiple hidden></label>
+            <button class="btn ghost" id="clearUploads">Futa zote</button>
+            <div class="thumbs" id="thumbs"></div>
+          </div>
+          <div class="src-panel" data-p="urls">
+            <textarea id="urlList" rows="4" placeholder="Bandika kiungo kimoja cha picha kwa kila mstari (https://...jpg)"></textarea>
+            <button class="btn" id="saveUrls">Hifadhi viungo</button>
+          </div>
+          <label class="row">Badilisha picha kila <select id="slideSec"><option value="10">sekunde 10</option><option value="20">sekunde 20</option><option value="30">sekunde 30</option><option value="60">dakika 1</option><option value="300">dakika 5</option></select></label>
+        </div>
+        <div class="card">
+          <h3>Saa na Screen saver</h3>
+          <label class="row"><input type="checkbox" id="h24"> Saa 24 (bila AM/PM)</label>
+          <label class="row"><input type="checkbox" id="showSec"> Onyesha sekunde</label>
+          <label class="row">Fungua skrini nzima baada ya kukaa bila kutumia: <select id="idleMin"><option value="0">Hapana</option><option value="2">dakika 2</option><option value="5">dakika 5</option><option value="10">dakika 10</option><option value="15">dakika 15</option></select></label>
+          <div class="desk-only">
+            <label class="row"><input type="checkbox" id="autoStart"> Anza pamoja na Windows (alarm zifanye kazi hata app ikifungwa)</label>
+            <button class="btn" id="winSaver">Fungua mipangilio ya Screen Saver ya Windows</button>
+            <p class="hint">Kwenye orodha chagua "KalendaUhamiaji". Installer imeshaiweka.</p>
+          </div>
+          <div class="and-only">
+            <label class="row"><input type="checkbox" id="keepAwake"> Skrini isizime ikiwa kwenye hali ya skrini nzima</label>
+            <button class="btn" id="askNotif">Ruhusu taarifa (notifications) za alarm</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Sauti ya alarm</h3>
+          <div class="seg" id="soundSel"><button data-v="kengele">Kengele</button><button data-v="digital">Digital</button><button data-v="taratibu">Taratibu</button></div>
+          <button class="btn ghost" id="testSound">▶ Jaribu sauti</button>
+        </div>
+        <div class="card">
+          <h3>Nembo yangu</h3>
+          <p class="hint">Ukiwa na faili halisi la nembo ya Uhamiaji, liweke hapa. Litaonekana juu kwenye skrini nzima.</p>
+          <label class="btn">Chagua nembo<input type="file" id="logoFile" accept="image/*" hidden></label>
+          <button class="btn ghost" id="logoClear">Ondoa</button>
+          <img id="logoPrev" class="logo-prev" alt="">
+        </div>
+        <div class="card">
+          <h3>Hifadhi ya data</h3>
+          <p class="hint">Kazi, alarm na mipangilio vinahifadhiwa ndani ya kifaa hiki tu.</p>
+          <button class="btn" id="exportData">Pakua nakala (backup)</button>
+          <label class="btn ghost">Rudisha kutoka nakala<input type="file" id="importData" accept=".json" hidden></label>
+        </div>
+        <p class="note">Kalenda ya Uhamiaji · Uhamiaji, Usalama na Maendeleo · www.immigration.go.tz</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- SKRINI NZIMA / SCREEN SAVER -->
+<div id="saver" aria-hidden="true">
+  <div class="sv-top">
+    <img id="svLogo" alt="">
+    <div class="sv-org"><b>IDARA YA UHAMIAJI</b><span>TANZANIA</span></div>
+  </div>
+  <div class="sv-main">
+    <div class="sv-greet" id="svGreet"></div>
+    <div class="sv-clock"><span id="svTime"></span><small id="svSec"></small><em id="svAmPm"></em></div>
+    <div class="sv-date" id="svDate"></div>
+    <div class="sv-next" id="svNext"></div>
+  </div>
+  <div class="sv-card" id="svCard"></div>
+  <div class="sv-foot">
+    <div class="sv-flag"></div>
+    <div class="sv-foot-row"><span>www.immigration.go.tz</span><span id="svCap"></span><span>UHAMIAJI · USALAMA · MAENDELEO</span></div>
+  </div>
+</div>
+
+<!-- Fomu ya kuongeza / kuhariri -->
+<div id="modal" class="modal" hidden>
+  <form class="sheet" id="itemForm" autocomplete="off">
+    <h3 id="formTitle">Ongeza</h3>
+    <div class="seg" id="typeSel"><button type="button" data-v="kazi">Kazi</button><button type="button" data-v="kikumbusho">Kikumbusho</button><button type="button" data-v="alarm">Alarm</button></div>
+    <label>Kichwa<input id="fTitle" required maxlength="80" placeholder="mf. Kufuatilia ombi la pasipoti"></label>
+    <label>Maelezo<textarea id="fNote" rows="2" maxlength="300" placeholder="Hiari"></textarea></label>
+    <div class="two"><label>Tarehe<input type="date" id="fDate"></label><label>Saa<input type="time" id="fTime"></label></div>
+    <div class="two">
+      <label>Kurudia<select id="fRepeat"><option value="none">Mara moja</option><option value="daily">Kila siku</option><option value="weekdays">Jumatatu hadi Ijumaa</option><option value="weekly">Kila wiki</option><option value="monthly">Kila mwezi</option></select></label>
+      <label class="pri-l">Umuhimu<select id="fPri"><option value="0">Kawaida</option><option value="1">Muhimu</option><option value="2">Muhimu sana</option></select></label>
+    </div>
+    <div class="actions"><button type="button" class="btn danger" id="fDelete">Futa</button><span></span><button type="button" class="btn ghost" id="fCancel">Ghairi</button><button class="btn gold" type="submit">Hifadhi</button></div>
+  </form>
+</div>
+
+<!-- Alarm inapolia -->
+<div id="ring" class="modal" hidden>
+  <div class="ring-box">
+    <div class="ring-ico">⏰</div>
+    <div class="ring-time" id="ringTime"></div>
+    <h2 id="ringTitle"></h2>
+    <p id="ringNote"></p>
+    <div class="actions center"><button class="btn ghost" id="ringSnooze">Ahirisha dakika 5</button><button class="btn gold" id="ringStop">Sawa, zima</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

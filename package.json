@@ -1,0 +1,74 @@
+{
+  "name": "kalenda-uhamiaji",
+  "version": "1.0.0",
+  "description": "Kalenda ya Uhamiaji: saa, tarehe, picha, kazi, alarm, vikumbusho na elimu ya uhamiaji",
+  "author": "Ngosha Multimedia",
+  "license": "UNLICENSED",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "saver": "electron . /s",
+    "dist:win": "electron-builder --win nsis portable --x64",
+    "cap:sync": "npx cap sync android",
+    "apk": "npx cap sync android && cd android && ./gradlew assembleDebug",
+    "dist:win:linux": "GO_WINRES=${GO_WINRES:-go-winres} electron-builder --win nsis portable --x64 -c.win.signAndEditExecutable=false"
+  },
+  "build": {
+    "appId": "tz.kalenda.uhamiaji",
+    "productName": "Kalenda ya Uhamiaji",
+    "executableName": "KalendaUhamiaji",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "www/**",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "extraFiles": [
+      {
+        "from": "build/KalendaUhamiaji.scr",
+        "to": "KalendaUhamiaji.scr"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Kalenda ya Uhamiaji",
+      "include": "build/installer.nsh",
+      "artifactName": "KalendaUhamiaji-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "KalendaUhamiaji-Portable-${version}.${ext}"
+    },
+    "afterPack": "build/afterPack.js",
+    "electronLanguages": [
+      "en-US",
+      "sw"
+    ]
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
+    "@capacitor-community/keep-awake": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}

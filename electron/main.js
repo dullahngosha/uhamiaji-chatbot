@@ -1,0 +1,146 @@
+// Kalenda ya Uhamiaji: Electron main process (Windows desktop + screen saver)
+const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, screen, nativeImage, shell } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const { pathToFileURL } = require('url');
+const { spawn } = require('child_process');
+
+const argv = process.argv.slice(1).map(a => a.toLowerCase());
+// Windows huita screen saver kwa: /s (onyesha), /c (mipangilio), /p <hwnd> (preview ndogo)
+const flag = argv.find(a => /^[\/-][scp](:|$)/.test(a));
+const fl = flag ? flag[1] : '';
+const isScr = /\.scr$/i.test(process.execPath) || argv.includes('--from-scr');
+const MODE = fl === 's' ? 'saver' : fl === 'p' ? 'preview' : (fl === 'c' || (isScr && !fl)) ? 'config' : 'app';
+const startHidden = argv.includes('--hidden');
+
+if (MODE === 'preview') { app.quit(); process.exit(0); }
+
+// Screen saver inaendeshwa kama process ya pili; inatumia profile yake na kusoma nakala (snapshot) ya data
+const SNAP_DIR = path.join(app.getPath('appData'), 'KalendaUhamiaji');
+const SNAP = path.join(SNAP_DIR, 'snapshot.json');
+if (MODE === 'saver') app.setPath('userData', path.join(app.getPath('appData'), 'KalendaUhamiaji-saver'));
+
+const ICON = path.join(__dirname, 'icon.png');
+const INDEX = path.join(__dirname, '..', 'www', 'index.html');
+let win = null, tray = null, quitting = false, saverWins = [];
+
+function baseWebPrefs(extra = []) {
+  return { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, additionalArguments: extra };
+}
+
+/* ---------- Hali ya screen saver ---------- */
+function startSaver() {
+  const displays = screen.getAllDisplays(), primary = screen.getPrimaryDisplay();
+  displays.forEach(d => {
+    const w = new BrowserWindow({
+      x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height,
+      frame: false, fullscreen: true, alwaysOnTop: true, skipTaskbar: true, backgroundColor: '#060C24', show: false,
+      webPreferences: baseWebPrefs(['--ku-saver'])
+    });
+    w.setAlwaysOnTop(true, 'screen-saver');
+    if (d.id === primary.id) w.loadFile(INDEX);
+    else w.loadFile(path.join(__dirname, 'black.html'));
+    w.once('ready-to-show', () => w.show());
+    w.on('closed', () => app.quit());
+    saverWins.push(w);
+  });
+}
+
+/* ---------- Dirisha kuu ---------- */
+function createWindow(show = true) {
+  win = new BrowserWindow({
+    width: 1360, height: 860, minWidth: 380, minHeight: 600, show: false,
+    title: 'Kalenda ya Uhamiaji', backgroundColor: '#060C24', icon: ICON, autoHideMenuBar: true,
+    webPreferences: baseWebPrefs()
+  });
+  win.removeMenu();
+  win.loadFile(INDEX);
+  win.once('ready-to-show', () => {
+    if (show) { win.show(); }
+    if (MODE === 'config') win.webContents.send('ku-action', 'view:settings');
+  });
+  win.on('close', e => {
+    if (quitting || MODE === 'config') return;
+    e.preventDefault(); win.hide();
+    if (!app.__toldTray && tray) { app.__toldTray = true; tray.displayBalloon && tray.displayBalloon({ title: 'Kalenda ya Uhamiaji', content: 'Inaendelea kufanya kazi hapa ili alarm na vikumbusho vilie. Bonyeza ikoni kuifungua.', iconType: 'info' }); }
+  });
+  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+}
+
+function createTray() {
+  const img = nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 });
+  tray = new Tray(img);
+  tray.setToolTip('Kalenda ya Uhamiaji');
+  const show = () => { win.show(); win.focus(); };
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Fungua Kalenda', click: show },
+    { label: 'Skrini nzima (Screen saver)', click: () => { show(); win.webContents.send('ku-action', 'saver'); } },
+    { label: 'Ongeza kazi / alarm', click: () => { show(); win.webContents.send('ku-action', 'view:tasks'); } },
+    { type: 'separator' },
+    { label: 'Funga kabisa', click: () => { quitting = true; app.quit(); } }
+  ]));
+  tray.on('click', show);
+}
+
+/* ---------- IPC ---------- */
+ipcMain.on('ku:saveSnapshot', (e, json) => { try { fs.mkdirSync(SNAP_DIR, { recursive: true }); fs.writeFileSync(SNAP, json); } catch (err) {} });
+ipcMain.on('ku:getSnapshot', e => { try { e.returnValue = fs.readFileSync(SNAP, 'utf8'); } catch (err) { e.returnValue = ''; } });
+const IMG = /\.(jpe?g|png|webp|gif|bmp|avif)$/i;
+function listImages(dir) {
+  const out = [];
+  const walk = (d, depth) => {
+    let ents = []; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of ents) {
+      if (out.length >= 800) return;
+      const p = path.join(d, e.name);
+      if (e.isDirectory() && depth < 2) walk(p, depth + 1);
+      else if (e.isFile() && IMG.test(e.name)) out.push(pathToFileURL(p).href);
+    }
+  };
+  walk(dir, 0);
+  return out;
+}
+ipcMain.handle('ku:pickFolder', async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Chagua folda yenye picha', properties: ['openDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  return { folder: r.filePaths[0], files: listImages(r.filePaths[0]) };
+});
+ipcMain.handle('ku:listFolder', (e, dir) => ({ files: dir ? listImages(dir) : [] }));
+ipcMain.on('ku:quit', () => { if (MODE === 'saver') app.quit(); });
+ipcMain.on('ku:fullscreen', (e, on) => { const w = BrowserWindow.fromWebContents(e.sender); if (w && MODE !== 'saver') w.setFullScreen(!!on); });
+ipcMain.on('ku:focus', (e, alarm) => {
+  if (!win || MODE === 'saver') return;
+  win.show(); win.focus(); win.flashFrame(true);
+  if (alarm) { win.setAlwaysOnTop(true); setTimeout(() => win && win.setAlwaysOnTop(false), 8000); }
+});
+// Kuanza pamoja na Windows: thamani ile ile ya Registry ambayo installer inaweka
+ipcMain.on('ku:autostart', (e, on) => {
+  if (!app.isPackaged || process.platform !== 'win32') return;
+  const key = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
+  const args = on ? ['add', key, '/v', 'KalendaUhamiaji', '/t', 'REG_SZ', '/d', `"${process.execPath}" --hidden`, '/f'] : ['delete', key, '/v', 'KalendaUhamiaji', '/f'];
+  spawn('reg.exe', args, { stdio: 'ignore', windowsHide: true });
+});
+ipcMain.on('ku:winSaver', () => { spawn('control.exe', ['desk.cpl,,@screensaver'], { detached: true, stdio: 'ignore' }).unref(); });
+
+/* ---------- Kuanza ---------- */
+if (MODE === 'saver') {
+  app.whenReady().then(startSaver);
+  app.on('window-all-closed', () => app.quit());
+} else {
+  const gotLock = app.requestSingleInstanceLock();
+  if (!gotLock) { app.quit(); }
+  else {
+    app.on('second-instance', (e, args) => {
+      if (!win) return;
+      win.show(); win.focus();
+      if (args.some(a => /^[\/-]c/i.test(a))) win.webContents.send('ku-action', 'view:settings');
+    });
+    app.setAppUserModelId('tz.kalenda.uhamiaji');
+    app.whenReady().then(() => {
+      createWindow(!startHidden);
+      if (MODE === 'app') createTray();
+    });
+    app.on('before-quit', () => { quitting = true; });
+    app.on('window-all-closed', () => { if (MODE === 'config') app.quit(); });
+  }
+}
