@@ -13,6 +13,7 @@
   /* ---------- Jukwaa (platform) ---------- */
   const desk = window.kuDesk || null;                       // Electron preload
   const cap = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor : null;
+  const dream = /[?&]dream=1/.test(location.search);       // screen saver ya Android (Daydream)
   if (desk) document.body.classList.add('is-desk');
   if (cap) document.body.classList.add('is-and');
 
@@ -20,7 +21,7 @@
   const KEY = 'ku.v1';
   const defaults = {
     items: [],
-    settings: { photoSrc: 'builtin', slideSec: 20, h24: true, showSec: true, idleMin: 0, sound: 'kengele', urls: [], folder: '', logo: '', keepAwake: true, autoStart: true }
+    settings: { photoSrc: 'builtin', slideSec: 20, h24: true, showSec: true, idleMin: 2, sound: 'kengele', urls: [], folder: '', logo: '', keepAwake: true, autoStart: true }
   };
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { S = null; }
@@ -32,7 +33,8 @@
     S.items.push({ id: uid(), type: 'kikumbusho', title: 'Kuhakiki tarehe ya mwisho ya pasipoti', note: '', date: ymd(t), time: '09:00', repeat: 'none', pri: 1, createdAt: Date.now() });
   }
   S.settings = Object.assign({}, defaults.settings, S.settings);
-  const save = () => { const j = JSON.stringify(S); localStorage.setItem(KEY, j); if (desk && !desk.isSaver) desk.saveSnapshot(j); syncNative(); };
+  if (!S.v2) { S.v2 = 1; if (!+S.settings.idleMin) S.settings.idleMin = 2; } // toleo 1.1: screen saver ya kujiwasha
+  const save = () => { if (dream) return; const j = JSON.stringify(S); localStorage.setItem(KEY, j); if (desk && !desk.isSaver) desk.saveSnapshot(j); syncNative(); };
 
   /* IndexedDB kwa picha zilizopakiwa */
   const idb = {
@@ -126,6 +128,7 @@
   let ringing = null;
   function fire(it) {
     if (desk && desk.isSaver) return desk.quit(); // app kuu (tray) italia alarm
+    if (dream) return;                            // Android: taarifa (notification) ndiyo inalia
     it.lastFired = Date.now(); delete it.snoozeUntil; save();
     const title = it.title, body = it.note || TYPE_NAME[it.type] + ' · ' + fmtHM(it.time);
     if (!cap && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('⏰ ' + title, { body, silent: it.type === 'alarm' }); } catch (e) {} }
@@ -442,6 +445,7 @@
   function exitSaver() {
     if (!document.body.classList.contains('saving')) return;
     if (desk?.isSaver) return desk.quit();
+    if (dream) return;
     document.body.classList.remove('saving'); clearInterval(cardTimer); lastInput = Date.now();
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (desk) desk.setFullScreen(false);
@@ -462,6 +466,9 @@
     if (m > 0 && now - lastInput > m * 60000 && $('#modal').hidden && $('#ring').hidden) enterSaver();
   }
   $('#openSaver').onclick = () => setTimeout(enterSaver, 50);
+  $('#heroSaver').onclick = () => setTimeout(enterSaver, 50);
+  const openChat = () => { if (window.HamaHama) window.HamaHama.open(); else toast('Mr. HamaHama anaandaa majibu, jaribu tena'); };
+  $('#openChat').onclick = openChat; $('#heroChat').onclick = openChat;
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#modal').hidden = true; } if (e.key === 'F11' && !desk) { e.preventDefault(); enterSaver(); } });
 
   /* ---------- Mipangilio ---------- */
@@ -474,7 +481,7 @@
     $$('#soundSel button').forEach(b => b.classList.toggle('on', b.dataset.v === st.sound));
     $('#urlList').value = (st.urls || []).join('\n');
     $('#folderInfo').textContent = st.folder ? st.folder : 'Hakuna folda iliyochaguliwa';
-    $('#logoPrev').src = st.logo || ''; $('#svLogo').src = st.logo || '';
+    $('#logoPrev').src = st.logo || ''; $('#svLogo').src = st.logo || 'img/uhamiaji-logo.png'; $('#brandLogo').src = st.logo || 'img/uhamiaji-logo.png';
     idb.all().then(all => { $('#thumbs').innerHTML = all.slice(0, 40).map(p => `<div style="background-image:url(${URL.createObjectURL(p.blob)})"></div>`).join(''); });
   }
   $('#photoSrc').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.photoSrc = b.dataset.v; save(); renderSettings(); loadPhotos(); };
@@ -488,6 +495,7 @@
   $('#testSound').onclick = () => playOnce(S.settings.sound);
   $('#saveUrls').onclick = () => { S.settings.urls = $('#urlList').value.split(/\s+/).map(s => s.trim()).filter(s => /^(https?:|file:|data:)/.test(s)); save(); toast(`Viungo ${S.settings.urls.length} vimehifadhiwa`); loadPhotos(); };
   $('#pickFolder').onclick = async () => { if (!desk) return; const r = await desk.pickFolder(); if (!r) return; S.settings.folder = r.folder; S.settings.photoSrc = 'folder'; save(); renderSettings(); toast(`Picha ${r.files.length} zimepatikana`); loadPhotos(); };
+  $('#dreamSet').onclick = () => { const p = cap?.Plugins.KuSaver; if (p) p.openDreamSettings().catch(() => toast('Fungua Settings > Display > Screen saver')); };
   $('#winSaver').onclick = () => desk && desk.openScreensaverSettings();
   $('#askNotif').onclick = async () => { if (cap?.Plugins.LocalNotifications) { const r = await cap.Plugins.LocalNotifications.requestPermissions(); toast(r.display === 'granted' ? 'Taarifa zimeruhusiwa ✓' : 'Taarifa hazijaruhusiwa'); syncNative(); } };
 
@@ -548,6 +556,7 @@
     desk.onAction && desk.onAction(a => { if (a === 'saver') enterSaver(); else if (a.startsWith('view:')) go(a.slice(5)); });
     if (desk.isSaver) { document.body.classList.add('is-saver'); enterSaver(); }
   }
+  if (dream) { document.body.classList.add('is-saver', 'is-dream'); enterSaver(); }
   if (cap && cap.Plugins.App) cap.Plugins.App.addListener('backButton', () => { if (!$('#modal').hidden) $('#modal').hidden = true; else if (document.body.classList.contains('saving')) exitSaver(); else if (view !== 'home') go('home'); else cap.Plugins.App.exitApp(); });
   window.__ku = { S, enterSaver, exitSaver, go };
 })();

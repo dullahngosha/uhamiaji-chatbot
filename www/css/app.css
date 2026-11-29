@@ -9,7 +9,7 @@
 html,body{height:100%;background:var(--ink);color:var(--txt);font-family:Poppins,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
-h1,h2,h3,.clock,.sv-clock{font-family:Montserrat,sans-serif}
+h1,h2,h3,.clock,.sv-clock{font-family:Outfit,sans-serif}
 
 /* ---------- Mandhari ---------- */
 #bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--ink)}
@@ -57,18 +57,18 @@ main{flex:1;position:relative;overflow:hidden}
 /* ---------- Nyumbani ---------- */
 .home-grid{display:grid;grid-template-columns:1fr minmax(320px,400px);gap:30px;min-height:100%;align-items:end}
 .hero{padding-bottom:10px}
-.org{display:flex;align-items:center;gap:12px;font:800 13px Montserrat;letter-spacing:3px;color:rgba(255,255,255,.85)}
+.org{display:flex;align-items:center;gap:12px;font:800 13px Outfit;letter-spacing:3px;color:rgba(255,255,255,.85)}
 .flagline{width:54px;height:6px;border-radius:3px;background:var(--flag)}
 .greet{margin-top:22px;font-size:22px;font-weight:300;color:var(--mut)}
 .clock{display:flex;align-items:flex-start;line-height:.9;font-weight:900;font-size:clamp(88px,13vw,200px);letter-spacing:-4px;text-shadow:0 8px 40px rgba(0,0,0,.45)}
 .clock small{font-size:.28em;font-weight:700;color:var(--gold);margin:.18em 0 0 .15em;letter-spacing:0}
 .clock em{font-style:normal;font-size:.18em;font-weight:700;margin:.25em 0 0 .3em;color:var(--mut);letter-spacing:1px}
-.date{font:700 clamp(20px,2.2vw,32px) Montserrat;margin-top:10px}
+.date{font:700 clamp(20px,2.2vw,32px) Outfit;margin-top:10px}
 .hol{margin-top:10px;display:inline-block;font-size:14px;color:#121a3f;background:var(--gold);padding:4px 12px;border-radius:99px;font-weight:600}
 .hol:empty{display:none}
 .week{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
 .wd{width:64px;padding:10px 0;border-radius:16px;text-align:center;background:rgba(6,12,36,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);cursor:pointer}
-.wd b{display:block;font:800 22px Montserrat}.wd span{font-size:11px;color:var(--mut)}
+.wd b{display:block;font:800 22px Outfit}.wd span{font-size:11px;color:var(--mut)}
 .wd.today{background:var(--gold);color:#121a3f;border-color:var(--gold)}.wd.today span{color:#3a3f62}
 .wd i{display:block;width:6px;height:6px;border-radius:50%;margin:5px auto 0;background:transparent}
 .wd i.has{background:var(--sky)}.wd.today i.has{background:#121a3f}
@@ -77,7 +77,7 @@ main{flex:1;position:relative;overflow:hidden}
 .list .empty{color:var(--mut);font-size:14px;padding:10px 2px}
 .it{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid transparent;transition:.2s;cursor:pointer}
 .it:hover{border-color:var(--line);background:rgba(255,255,255,.08)}
-.it .tm{font:800 14px Montserrat;min-width:50px;color:var(--gold)}
+.it .tm{font:800 14px Outfit;min-width:50px;color:var(--gold)}
 .it .tx{flex:1;min-width:0}.it .tx b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .tx span{font-size:12px;color:var(--mut)}
 .it .ty{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;flex:none}
@@ -89,8 +89,8 @@ main{flex:1;position:relative;overflow:hidden}
 .tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
 .tog.on{background:var(--green)}.tog.on::after{left:23px}
 .tip,.jirani{position:relative;overflow:hidden}
-.tip .kick,.jirani .kick{font:800 11px Montserrat;letter-spacing:2.5px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.tip h4,.jirani h4{font:800 18px/1.25 Montserrat;margin-bottom:6px}
+.tip .kick,.jirani .kick{font:800 11px Outfit;letter-spacing:2.5px;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.tip h4,.jirani h4{font:800 18px/1.25 Outfit;margin-bottom:6px}
 .tip p,.jirani p{font-size:14px;line-height:1.55;color:rgba(240,244,255,.85)}
 .tip .emo{position:absolute;right:16px;top:12px;font-size:42px;opacity:.9}
 .jirani{background:linear-gradient(140deg,rgba(30,181,58,.32),rgba(8,14,40,.6) 60%)}
@@ -103,10 +103,10 @@ main{flex:1;position:relative;overflow:hidden}
 .cal-h{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .cal-h h2{flex:1;text-align:center;font-size:26px;font-weight:900}
 .cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.cal-dow div{text-align:center;font:700 12px Montserrat;color:var(--mut);letter-spacing:1px;padding-bottom:4px}
+.cal-dow div{text-align:center;font:700 12px Outfit;color:var(--mut);letter-spacing:1px;padding-bottom:4px}
 .cd{aspect-ratio:1.15;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid transparent;padding:8px;display:flex;flex-direction:column;cursor:pointer;transition:.15s;min-height:58px}
 .cd:hover{border-color:var(--line);background:rgba(255,255,255,.08)}
-.cd b{font:800 18px Montserrat}
+.cd b{font:800 18px Outfit}
 .cd.out{opacity:.3}
 .cd.today{background:var(--gold);color:#121a3f}
 .cd.sel{box-shadow:inset 0 0 0 2px var(--sky)}
@@ -127,29 +127,29 @@ main{flex:1;position:relative;overflow:hidden}
 .tab{padding:8px 16px;border-radius:12px;font-size:13px;color:var(--mut);background:rgba(255,255,255,.04)}
 .tab.on{background:rgba(255,255,255,.14);color:#fff}
 .list.big .it{padding:14px 16px}
-.grp{font:800 12px Montserrat;letter-spacing:2px;color:var(--mut);margin:14px 4px 2px}
+.grp{font:800 12px Outfit;letter-spacing:2px;color:var(--mut);margin:14px 4px 2px}
 
 /* ---------- Elimu ---------- */
 .learn{max-width:1180px;display:flex;flex-direction:column;gap:22px}
 .banner{position:relative;border-radius:26px;padding:34px 36px 40px;background:linear-gradient(120deg,#0d2a1a 0%,#101E5A 55%,#0B72C8 120%);overflow:hidden;border:1px solid var(--line)}
-.banner .kicker{font:800 12px Montserrat;letter-spacing:4px;color:var(--gold)}
+.banner .kicker{font:800 12px Outfit;letter-spacing:4px;color:var(--gold)}
 .banner h2{font-size:clamp(30px,4vw,52px);font-weight:900;letter-spacing:-1px;margin:6px 0}
 .banner p{font-size:18px;color:rgba(255,255,255,.85)}
 .banner .flagbar{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--flag)}
 .banner::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,217,0,.25),transparent 70%)}
 .jirani-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .jc{padding:18px;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.jc .n{font:900 28px Montserrat;color:var(--gold);opacity:.9}
-.jc h4{font:800 16px Montserrat;margin:4px 0 6px}.jc p{font-size:13px;color:var(--mut);line-height:1.5}
+.jc .n{font:900 28px Outfit;color:var(--gold);opacity:.9}
+.jc h4{font:800 16px Outfit;margin:4px 0 6px}.jc p{font-size:13px;color:var(--mut);line-height:1.5}
 .learn-h{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .learn-h h2{font-size:24px;font-weight:900}
 .learn-h input{flex:0 1 340px;padding:11px 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass);outline:none}
 .tip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .tc{padding:18px;border-radius:18px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:.2s}
 .tc:hover{transform:translateY(-3px);border-color:rgba(255,217,0,.4)}
-.tc .e{font-size:30px}.tc h4{font:800 15px Montserrat;margin:8px 0 6px}.tc p{font-size:13px;color:var(--mut);line-height:1.55}
+.tc .e{font-size:30px}.tc h4{font:800 15px Outfit;margin:8px 0 6px}.tc p{font-size:13px;color:var(--mut);line-height:1.55}
 .quiz h3{font-size:20px;margin-bottom:4px}.quiz .qn{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:1px}
-.quiz .q{font:700 19px Montserrat;margin:12px 0 14px}
+.quiz .q{font:700 19px Outfit;margin:12px 0 14px}
 .quiz .opts{display:grid;gap:8px}
 .quiz .op{text-align:left;padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:.15s}
 .quiz .op:hover{background:rgba(255,255,255,.12)}
@@ -191,7 +191,7 @@ body.is-and .and-only{display:flex!important;flex-direction:column;gap:10px;alig
 .ring-box{text-align:center;padding:36px 30px;border-radius:28px;background:linear-gradient(160deg,#101E5A,#060C24);border:1px solid rgba(255,217,0,.35);width:min(460px,100%);box-shadow:0 0 0 12px rgba(255,217,0,.06),0 30px 90px rgba(0,0,0,.6)}
 .ring-ico{font-size:64px;animation:shake .5s infinite}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
-.ring-time{font:900 54px Montserrat;color:var(--gold)}
+.ring-time{font:900 54px Outfit;color:var(--gold)}
 .ring-box h2{font-size:24px;margin:6px 0}.ring-box p{color:var(--mut);margin-bottom:22px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);opacity:0;z-index:60;background:#0b1440;border:1px solid var(--line);padding:12px 20px;border-radius:14px;font-size:14px;transition:.3s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -203,24 +203,24 @@ body.saving #app{opacity:0;pointer-events:none}
 body.saving .photo-cap{display:none}
 .sv-top{display:flex;align-items:center;gap:16px}
 .sv-top img{height:72px;border-radius:50%;background:#fff;padding:4px}.sv-top img:not([src]),.sv-top img[src=""]{display:none}
-.sv-org b{display:block;font:900 20px Montserrat;letter-spacing:4px}.sv-org span{font:700 13px Montserrat;letter-spacing:6px;color:var(--gold)}
+.sv-org b{display:block;font:900 20px Outfit;letter-spacing:4px}.sv-org span{font:700 13px Outfit;letter-spacing:6px;color:var(--gold)}
 .sv-main{position:absolute;left:64px;bottom:150px}
 .sv-greet{font-size:clamp(18px,2vw,28px);font-weight:300;color:var(--mut)}
 .sv-clock{display:flex;align-items:flex-start;font-weight:900;font-size:clamp(110px,18vw,300px);line-height:.88;letter-spacing:-6px;text-shadow:0 10px 60px rgba(0,0,0,.5)}
 .sv-clock small{font-size:.24em;color:var(--gold);margin:.2em 0 0 .18em;letter-spacing:0}
 .sv-clock em{font-style:normal;font-size:.16em;color:var(--mut);margin:.3em 0 0 .3em;letter-spacing:1px}
-.sv-date{font:800 clamp(24px,3vw,46px) Montserrat;margin-top:14px}
+.sv-date{font:800 clamp(24px,3vw,46px) Outfit;margin-top:14px}
 .sv-next{margin-top:14px;font-size:clamp(14px,1.3vw,20px);color:rgba(255,255,255,.85);display:flex;gap:10px;align-items:center}
 .sv-next:empty{display:none}
 .sv-next i{font-style:normal;background:var(--gold);color:#121a3f;font-weight:700;padding:3px 10px;border-radius:99px;font-size:.85em}
 .sv-card{position:absolute;right:64px;bottom:150px;width:min(440px,36vw);padding:26px 28px;border-radius:24px;background:rgba(6,12,36,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);transition:opacity .8s}
-.sv-card .kick{font:800 12px Montserrat;letter-spacing:3px;color:var(--gold)}
-.sv-card h4{font:800 clamp(18px,1.8vw,26px)/1.25 Montserrat;margin:10px 0 8px}
+.sv-card .kick{font:800 12px Outfit;letter-spacing:3px;color:var(--gold)}
+.sv-card h4{font:800 clamp(18px,1.8vw,26px)/1.25 Outfit;margin:10px 0 8px}
 .sv-card p{font-size:clamp(13px,1.1vw,16px);line-height:1.6;color:rgba(240,244,255,.85)}
 .sv-card .emo{font-size:40px;float:right;margin:-6px -4px 0 10px}
 .sv-foot{position:absolute;left:0;right:0;bottom:0;padding:0 64px calc(22px + var(--safe-b))}
 .sv-flag{height:6px;border-radius:3px;background:var(--flag);margin-bottom:14px;box-shadow:0 0 30px rgba(255,217,0,.25)}
-.sv-foot-row{display:flex;justify-content:space-between;gap:20px;font:700 13px Montserrat;letter-spacing:2px;color:rgba(255,255,255,.8)}
+.sv-foot-row{display:flex;justify-content:space-between;gap:20px;font:700 13px Outfit;letter-spacing:2px;color:rgba(255,255,255,.8)}
 #svCap{font:400 12px Poppins;letter-spacing:0;color:rgba(255,255,255,.55)}
 
 /* ---------- Simu / skrini ndogo ---------- */
@@ -255,3 +255,152 @@ body.saving .photo-cap{display:none}
 .home-grid>*,.cal-wrap>*,.side>*,.hero{min-width:0}
 .sv-next i{white-space:nowrap}
 @media (max-width:900px){.wd{width:auto;flex:1}.week{gap:5px;flex-wrap:nowrap}.cal-wrap{gap:14px}.card{padding:16px}}
+
+/* =====================================================================
+   TOLEO 1.1 — GLASSMORPHISM ANGAVU (ngosha-ui-styles: Glassmorphism + Liquid Glass)
+   Mandhari ya gradient yenye rangi (bluu -> zambarau -> samawati), kadi za kioo
+   cheupe chenye blur, maandishi meupe yenye kivuli kwa kontrasti.
+   ===================================================================== */
+:root{
+  --g1:#2b5cff; --g2:#7c3aed; --g3:#00a3dd; --g4:#1eb53a;
+  --glass:rgba(255,255,255,.16); --glass2:rgba(255,255,255,.14); --glass-strong:rgba(255,255,255,.24);
+  --line:rgba(255,255,255,.34); --line2:rgba(255,255,255,.55);
+  --txt:#fff; --mut:rgba(255,255,255,.86);
+  --deep:#1b2a7a; --r:26px;
+  --sh:0 10px 40px rgba(20,24,90,.28);
+  --hi:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.08);
+}
+html,body{background:linear-gradient(135deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%);font-family:Poppins,system-ui,sans-serif}
+h1,h2,h3,h4,.clock,.sv-clock,.date,.sv-date{font-family:Outfit,Poppins,sans-serif}
+
+/* Mandhari: gradient + maduara ya rangi, picha juu yake kwa uangavu */
+#bg{background:linear-gradient(135deg,var(--g1) 0%,#5b3df5 45%,var(--g2) 65%,var(--g3) 100%)}
+#bg::before,#bg::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;z-index:0;animation:blob 26s ease-in-out infinite alternate}
+#bg::before{width:52vmax;height:52vmax;left:-14vmax;top:-18vmax;background:radial-gradient(circle,#00d4ff,transparent 65%)}
+#bg::after{width:46vmax;height:46vmax;right:-12vmax;bottom:-16vmax;background:radial-gradient(circle,#ffcf3f,transparent 62%);animation-delay:-9s}
+@keyframes blob{to{transform:translate(6vmax,4vmax) scale(1.12)}}
+.slide{z-index:1}
+.slide.show{opacity:.92}
+.shade{z-index:2;background:
+  linear-gradient(160deg,rgba(43,92,255,.30) 0%,rgba(124,58,237,.18) 50%,rgba(0,163,221,.22) 100%),
+  linear-gradient(0deg,rgba(18,22,80,.42) 0%,rgba(18,22,80,0) 45%),
+  linear-gradient(90deg,rgba(18,22,80,.28) 0%,rgba(18,22,80,0) 55%)}
+
+/* Kioo */
+.card,.jc,.tc,.wd,.rail,.sv-card,.sheet,.ring-box,#toast,.learn-h input{
+  background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  box-shadow:var(--hi),var(--sh)}
+.card{border-radius:var(--r)}
+.rail{background:rgba(255,255,255,.14);border-right:1px solid var(--line);box-shadow:var(--hi)}
+.brand{margin-bottom:10px}
+.brand-logo{width:56px;height:56px;object-fit:contain;border-radius:50%;background:rgba(255,255,255,.92);padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.nav{color:rgba(255,255,255,.85)}
+.nav:hover{background:rgba(255,255,255,.16);color:#fff}
+.nav.on{background:rgba(255,255,255,.95);color:var(--deep);box-shadow:0 6px 18px rgba(20,24,90,.25)}
+.nav.on svg{stroke:var(--deep)}
+.saver-btn{color:var(--gold)}
+#openChat{color:#fff}
+
+/* Maandishi makubwa: kivuli laini ili yasomeke juu ya picha */
+.clock,.sv-clock{text-shadow:0 4px 30px rgba(20,24,90,.45);font-weight:800;letter-spacing:-3px}
+.date,.sv-date,.greet,.sv-greet,.org,.sv-org,.card-h h2,.learn-h h2{text-shadow:0 2px 14px rgba(20,24,90,.4)}
+.greet,.sv-greet{color:#fff;font-weight:400}
+.clock small,.sv-clock small{color:var(--gold)}
+.clock em,.sv-clock em{color:rgba(255,255,255,.9)}
+
+/* Vitufe */
+.btn{background:rgba(255,255,255,.22);border:1px solid var(--line);color:#fff;box-shadow:var(--hi);border-radius:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn:hover{background:rgba(255,255,255,.32);filter:none}
+.btn.gold,.chip.gold{background:linear-gradient(135deg,#ffe24d,#ffc400);color:#1b2350;border-color:rgba(255,255,255,.7);box-shadow:0 8px 22px rgba(255,196,0,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+.btn.ghost,.btn.glass{background:rgba(255,255,255,.14)}
+.btn.danger{background:rgba(255,80,80,.22);color:#fff;border-color:rgba(255,160,160,.6)}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.big{padding:13px 22px;font-size:15px;font-weight:600;border-radius:18px}
+.btn.big img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff;margin:-6px 0 -6px -8px}
+.hero-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.chip{background:rgba(255,255,255,.18);border-color:var(--line)}
+.chip:hover{background:rgba(255,255,255,.3)}
+.icon-btn{background:rgba(255,255,255,.18);border-color:var(--line)}
+
+/* Wiki, orodha, kalenda */
+.wd{border-radius:18px}
+.wd span{color:rgba(255,255,255,.85)}
+.wd.today{background:rgba(255,255,255,.95);color:var(--deep);border-color:#fff}
+.wd.today span{color:#4a5590}
+.wd i.has{background:var(--gold)}.wd.today i.has{background:var(--g2)}
+.it{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.it:hover{background:rgba(255,255,255,.22);border-color:var(--line2)}
+.it .tm{color:#ffe24d}
+.it .tx span,.list .empty,.hint,.legend,.note{color:rgba(255,255,255,.85)}
+.ty.kazi{background:rgba(30,181,58,.35)}.ty.kikumbusho{background:rgba(0,163,221,.4)}.ty.alarm{background:rgba(255,217,0,.35)}
+.chk{border-color:rgba(255,255,255,.75)}
+.tog{background:rgba(255,255,255,.3)}
+.cd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}
+.cd:hover{background:rgba(255,255,255,.22)}
+.cd.today{background:rgba(255,255,255,.95);color:var(--deep)}
+.cd.today b,.cd.today .hn{color:var(--deep)}
+.cd.h{background:rgba(255,217,0,.22)}.cd.h b{color:#ffe24d}
+.cd.sun b{color:#ffc1c1}
+.cd.sel{box-shadow:inset 0 0 0 2px #fff}
+.cal-dow div{color:rgba(255,255,255,.85)}
+.hol{background:linear-gradient(135deg,#ffe24d,#ffc400);color:#1b2350}
+.hol-banner{background:rgba(255,217,0,.22);border-left-color:#ffe24d}
+.tab{background:rgba(255,255,255,.12);color:rgba(255,255,255,.9)}
+.tab.on{background:rgba(255,255,255,.95);color:var(--deep);font-weight:600}
+.seg{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2)}
+.seg button{color:rgba(255,255,255,.9)}
+.seg button.on{background:#fff;color:var(--deep)}
+
+/* Tips na Mjue Jirani Yako */
+.tip .kick,.jirani .kick,.sv-card .kick,.banner .kicker,.jc .n{color:#ffe24d}
+.tip p,.jirani p,.sv-card p,.jc p,.tc p{color:rgba(255,255,255,.92)}
+.jirani{background:linear-gradient(140deg,rgba(30,181,58,.38),rgba(255,255,255,.14) 65%)}
+.banner{background:linear-gradient(120deg,rgba(30,181,58,.55) 0%,rgba(43,92,255,.55) 50%,rgba(124,58,237,.55) 100%);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--hi),var(--sh)}
+.tc:hover{border-color:#fff;background:rgba(255,255,255,.24)}
+.quiz .op{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
+.quiz .op:hover{background:rgba(255,255,255,.26)}
+.quiz .qn{color:#ffe24d}
+
+/* Fomu */
+.modal{background:rgba(30,30,110,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sheet{background:rgba(70,80,200,.42);border-radius:28px}
+.sheet label{color:rgba(255,255,255,.92)}
+select,textarea,input[type=date],input[type=time],.sheet input,.learn-h input{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:12px}
+select option{background:#3b3fae;color:#fff}
+::placeholder{color:rgba(255,255,255,.7)}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{filter:invert(1)}
+.ring-box{background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(124,58,237,.35));border-color:rgba(255,255,255,.6)}
+.ring-time{color:#ffe24d}
+#toast{background:rgba(255,255,255,.22);color:#fff}
+
+/* Screen saver: kioo angavu */
+#saver{background:transparent}
+.sv-top img{background:rgba(255,255,255,.95);height:78px;width:78px;object-fit:contain;box-shadow:0 8px 26px rgba(0,0,0,.25)}
+.sv-card{background:rgba(255,255,255,.18);border-radius:28px}
+.sv-next{color:#fff}
+.sv-next i{background:linear-gradient(135deg,#ffe24d,#ffc400)}
+.sv-foot-row{color:#fff;text-shadow:0 1px 8px rgba(20,24,90,.5)}
+#svCap{color:rgba(255,255,255,.8)}
+body.saving .hh-panel,body.saving .hh-launcher{display:none!important}
+
+/* Mr. HamaHama ndani ya kalenda: tunatumia vitufe vyetu badala ya kitufe chake kinachoelea */
+.hh-launcher{display:none!important}
+.hh-panel{border-radius:26px!important;box-shadow:0 30px 80px rgba(20,24,90,.45)!important}
+
+/* Kivinjari kisicho na backdrop-filter (PC za zamani) */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.jc,.tc,.wd,.rail,.sv-card,.sheet,.ring-box,#toast,.btn{background:rgba(52,64,170,.88)}
+}
+@media (prefers-reduced-motion:reduce){#bg::before,#bg::after{animation:none}}
+
+@media (max-width:900px){
+  .rail{background:rgba(255,255,255,.18);border-top:1px solid var(--line);border-right:0}
+  .nav b{font-size:9.5px}
+  .hero-act{margin-top:16px}
+  .btn.big{flex:1;justify-content:center;padding:12px 14px;font-size:14px}
+  .clock{letter-spacing:-2px}
+  .sv-top img{height:56px;width:56px}
+}
+html .hh-panel,html .hh-panel *{font-family:Poppins,system-ui,sans-serif}
+@media (max-width:520px){.hero-act .btn.big span{display:none}}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060C24">
+<meta name="theme-color" content="#2b4fd8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: file: capacitor: https:; img-src * data: blob: file:; style-src 'self' 'unsafe-inline'; script-src 'self' file: capacitor:">
 <title>Kalenda ya Uhamiaji</title>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -21,13 +21,14 @@
 <div id="app">
   <aside class="rail">
     <div class="brand" title="Kalenda ya Uhamiaji">
-      <div class="brand-mark"><span></span><span></span><span></span><span></span><span></span></div>
+      <img class="brand-logo" id="brandLogo" src="img/uhamiaji-logo.png" alt="Idara ya Uhamiaji">
     </div>
     <nav>
       <button class="nav on" data-view="home" title="Nyumbani"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><b>Nyumbani</b></button>
       <button class="nav" data-view="cal" title="Kalenda"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg><b>Kalenda</b></button>
       <button class="nav" data-view="tasks" title="Kazi na Alarm"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/></svg><b>Kazi</b></button>
       <button class="nav" data-view="learn" title="Elimu ya Uhamiaji"><svg viewBox="0 0 24 24"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11"/><path d="M21.5 9v5"/></svg><b>Elimu</b></button>
+      <button class="nav" id="openChat" title="Uliza Mr. HamaHama (chatbot)"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/></svg><b>Uliza</b></button>
       <button class="nav" data-view="settings" title="Mipangilio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/></svg><b>Mipangilio</b></button>
     </nav>
     <button class="nav saver-btn" id="openSaver" title="Skrini nzima (Screen saver)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><b>Skrini</b></button>
@@ -44,6 +45,10 @@
           <div class="date" id="hDate"></div>
           <div class="hol" id="hHol"></div>
           <div class="week" id="hWeek"></div>
+          <div class="hero-act">
+            <button class="btn gold big" id="heroSaver"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Washa </span>Screen Saver</button>
+            <button class="btn glass big" id="heroChat"><img src="hamahama/assets/mr-hamahama.png" alt=""><span>Uliza </span>Mr. HamaHama</button>
+          </div>
         </div>
         <div class="side">
           <div class="card agenda">
@@ -142,13 +147,15 @@
           <h3>Saa na Screen saver</h3>
           <label class="row"><input type="checkbox" id="h24"> Saa 24 (bila AM/PM)</label>
           <label class="row"><input type="checkbox" id="showSec"> Onyesha sekunde</label>
-          <label class="row">Fungua skrini nzima baada ya kukaa bila kutumia: <select id="idleMin"><option value="0">Hapana</option><option value="2">dakika 2</option><option value="5">dakika 5</option><option value="10">dakika 10</option><option value="15">dakika 15</option></select></label>
+          <label class="row">Fungua skrini nzima baada ya kukaa bila kutumia: <select id="idleMin"><option value="0">Hapana</option><option value="1">dakika 1</option><option value="2">dakika 2</option><option value="3">dakika 3</option><option value="5">dakika 5</option><option value="10">dakika 10</option><option value="15">dakika 15</option></select></label>
           <div class="desk-only">
             <label class="row"><input type="checkbox" id="autoStart"> Anza pamoja na Windows (alarm zifanye kazi hata app ikifungwa)</label>
             <button class="btn" id="winSaver">Fungua mipangilio ya Screen Saver ya Windows</button>
             <p class="hint">Kwenye orodha chagua "KalendaUhamiaji". Installer imeshaiweka.</p>
           </div>
           <div class="and-only">
+            <button class="btn gold" id="dreamSet">Weka kama Screen Saver ya simu</button>
+            <p class="hint">Chagua "Kalenda ya Uhamiaji" kwenye orodha ya Screen saver. Simu ikiwa kwenye chaji, saa, picha na tips zitaonekana kwenye skrini nzima.</p>
             <label class="row"><input type="checkbox" id="keepAwake"> Skrini isizime ikiwa kwenye hali ya skrini nzima</label>
             <button class="btn" id="askNotif">Ruhusu taarifa (notifications) za alarm</button>
           </div>
@@ -180,7 +187,7 @@
 <!-- SKRINI NZIMA / SCREEN SAVER -->
 <div id="saver" aria-hidden="true">
   <div class="sv-top">
-    <img id="svLogo" alt="">
+    <img id="svLogo" src="img/uhamiaji-logo.png" alt="">
     <div class="sv-org"><b>IDARA YA UHAMIAJI</b><span>TANZANIA</span></div>
   </div>
   <div class="sv-main">
@@ -228,5 +235,8 @@
 <script src="js/data.js"></script>
 <script src="js/scenes.js"></script>
 <script src="js/app.js"></script>
+<!-- Mr. HamaHama: chatbot ya repo dullahngosha/uhamiaji-chatbot (inafanya kazi bila intaneti) -->
+<script src="hamahama/knowledge.js"></script>
+<script src="hamahama/embed.js" data-kb="https://dullahngosha.github.io/uhamiaji-chatbot/data/knowledge.json"></script>
 </body>
 </html>

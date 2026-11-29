@@ -52,7 +52,7 @@ jobs:
       - name: Panga faili
         run: |
           mkdir -p files
-          cp out/KalendaUhamiaji-Android/*.apk files/KalendaUhamiaji-1.0.0.apk
+          cp out/KalendaUhamiaji-Android/*.apk files/KalendaUhamiaji-1.1.0.apk
           cp out/KalendaUhamiaji-Windows/*.exe files/ || true
           ls -la files
       - name: Release ya GitHub
@@ -60,15 +60,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          TAG=kalenda-uhamiaji-v1.0.0
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "${{ github.sha }}" --title "Kalenda ya Uhamiaji 1.0.0" --notes "APK ya Android na installer ya Windows. Simu: pakua KalendaUhamiaji-1.0.0.apk na uruhusu 'Install unknown apps'."
+          TAG=kalenda-uhamiaji-v1.1.0
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "${{ github.sha }}" --title "Kalenda ya Uhamiaji 1.1.0" --notes "APK ya Android na installer ya Windows. Toleo 1.1: glassmorphism angavu, fonts mpya, Screen saver ya simu (Daydream) na Mr. HamaHama ndani. Simu: pakua KalendaUhamiaji-1.1.0.apk na uruhusu 'Install unknown apps'."
           gh release upload "$TAG" files/* --clobber
       - name: Hifadhi APK kwenye tawi la kalenda-apk
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir apk && cd apk && git init -q -b kalenda-apk
-          cp ../files/KalendaUhamiaji-1.0.0.apk .
+          cp ../files/KalendaUhamiaji-1.1.0.apk .
           git -c user.name=github-actions -c user.email=actions@github.com add . 
           git -c user.name=github-actions -c user.email=actions@github.com commit -q -m "APK ${{ github.sha }}"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" kalenda-apk
