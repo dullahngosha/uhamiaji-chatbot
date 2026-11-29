@@ -52,6 +52,7 @@ Section "Install"
   ; funga app kama inaendelea kufanya kazi
   nsExec::Exec 'taskkill /IM ${EXE} /F'
   nsExec::Exec 'taskkill /IM KalendaUhamiaji.exe /F'
+  nsExec::Exec 'taskkill /IM kuwall.exe /F'
   Sleep 600
   ; ondoa toleo la zamani lenye jina "Kalenda ya Uhamiaji" (data za mtumiaji zinabaki)
   ReadRegStr $2 HKCU "Software\KalendaUhamiaji" "InstallDir"
@@ -104,6 +105,7 @@ SectionEnd
 
 Section "Uninstall"
   nsExec::Exec 'taskkill /IM ${EXE} /F'
+  nsExec::Exec 'taskkill /IM kuwall.exe /F'
   Sleep 600
   GetFullPathName /SHORT $1 "$INSTDIR\${SCRN}"
   ReadRegStr $0 HKCU "Control Panel\Desktop" "SCRNSAVE.EXE"

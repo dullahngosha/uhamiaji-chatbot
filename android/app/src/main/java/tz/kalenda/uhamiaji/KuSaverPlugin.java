@@ -1,6 +1,7 @@
 package tz.kalenda.uhamiaji;
 
 import android.app.WallpaperManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -12,6 +13,7 @@ import androidx.work.ExistingPeriodicWorkPolicy;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -83,6 +85,53 @@ public class KuSaverPlugin extends Plugin {
             wm.cancelUniqueWork(WORK);
         }
         call.resolve();
+    }
+
+    /** Data ya wallpaper inayosonga (vikumbusho, picha, jina) */
+    @PluginMethod
+    public void setWallData(PluginCall call) {
+        KuLiveWallpaper.saveData(getContext(), call.getString("json", "{}"));
+        call.resolve();
+    }
+
+    /** Fungua skrini ya mfumo ya kuweka wallpaper inayosonga (ikiwa tayari imechaguliwa). */
+    @PluginMethod
+    public void openLiveWallpaper(PluginCall call) {
+        Context c = getContext();
+        try {
+            Intent i = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
+            i.putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new ComponentName(c, KuLiveWallpaper.class));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            try {
+                Intent i = new Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+                call.resolve();
+            } catch (Exception e2) { call.reject("Haipatikani"); }
+        }
+    }
+
+    /** Je, wallpaper inayosonga ya app hii ndiyo iliyowekwa? */
+    @PluginMethod
+    public void liveStatus(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            android.app.WallpaperInfo wi = WallpaperManager.getInstance(getContext()).getWallpaperInfo();
+            r.put("ours", wi != null && getContext().getPackageName().equals(wi.getPackageName()));
+        } catch (Exception e) { r.put("ours", false); }
+        call.resolve(r);
+    }
+
+    /** Kitendo kilichoombwa kutoka kwenye wallpaper (mf. "hamahama" au "item:<id>"), kinasomwa mara moja. */
+    @PluginMethod
+    public void takeLaunch(PluginCall call) {
+        JSObject r = new JSObject();
+        String a = MainActivity.pendingOpen; MainActivity.pendingOpen = null;
+        if (a != null) r.put("open", a);
+        call.resolve(r);
     }
 
     static void apply(Context c, Bitmap bmp) throws Exception { apply(c, bmp, c.getSharedPreferences(WallpaperWorker.PREFS, Context.MODE_PRIVATE).getString("which", "both")); }

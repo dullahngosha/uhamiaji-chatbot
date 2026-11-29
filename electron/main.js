@@ -14,6 +14,8 @@ const MODE = fl === 's' ? 'saver' : fl === 'p' ? 'preview' : (fl === 'c' || (isS
 const startHidden = argv.includes('--hidden');
 
 if (MODE === 'preview') { app.quit(); process.exit(0); }
+// dirisha la wallpaper liko nyuma ya ikoni; Chromium isilione kama limefunikwa na kuacha kuchora
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 
 // Screen saver inaendeshwa kama process ya pili; inatumia profile yake na kusoma nakala (snapshot) ya data
 const SNAP_DIR = path.join(app.getPath('appData'), 'KalendaUhamiaji');
@@ -171,6 +173,74 @@ ipcMain.handle('ku:saverStatus', async () => {
 });
 ipcMain.on('ku:winSaver', () => { spawn('control.exe', ['desk.cpl,,@screensaver'], { detached: true, stdio: 'ignore' }).unref(); });
 
+/* ---------- Wallpaper inayosonga (Windows): dirisha nyuma ya ikoni za desktop ---------- */
+const LIVE_FLAG = path.join(SNAP_DIR, 'live-wall.json');
+const KUWALL = () => app.isPackaged ? path.join(path.dirname(process.execPath), 'kuwall.exe') : path.join(__dirname, '..', 'build', 'kuwall.exe');
+let wallWin = null, wallProc = null, wallWanted = false, wallRetry = 0;
+function readLive() { try { return !!JSON.parse(fs.readFileSync(LIVE_FLAG, 'utf8')).on; } catch (e) { return false; } }
+function writeLive(on) { try { fs.mkdirSync(SNAP_DIR, { recursive: true }); fs.writeFileSync(LIVE_FLAG, JSON.stringify({ on: !!on })); } catch (e) {} }
+function stopWall() {
+  wallWanted = false;
+  if (wallProc) { try { wallProc.kill(); } catch (e) {} wallProc = null; }
+  if (wallWin && !wallWin.isDestroyed()) wallWin.destroy();
+  wallWin = null;
+}
+function startWall() {
+  return new Promise(res => {
+    if (process.platform !== 'win32' || !fs.existsSync(KUWALL())) return res(false);
+    if (wallWin && !wallWin.isDestroyed()) return res(true);
+    wallWanted = true;
+    const d = screen.getPrimaryDisplay().bounds;
+    const w = new BrowserWindow({
+      x: d.x, y: d.y, width: d.width, height: d.height, show: false, frame: false, skipTaskbar: true, focusable: false,
+      resizable: false, movable: false, minimizable: false, maximizable: false, hasShadow: false, backgroundColor: '#0c3c46',
+      webPreferences: baseWebPrefs(['--ku-wall'])
+    });
+    wallWin = w;
+    w.loadFile(INDEX, { query: { wall: '1' } });
+    let done = false; const finish = ok => { if (!done) { done = true; res(ok); } };
+    w.webContents.once('did-finish-load', () => {
+      const hb = w.getNativeWindowHandle(), hwnd = hb.length >= 8 ? hb.readBigUInt64LE(0).toString() : String(hb.readUInt32LE(0));
+      const p = spawn(KUWALL(), [hwnd], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
+      wallProc = p; let buf = '';
+      p.stdout.on('data', chunk => {
+        buf += chunk; let i;
+        while ((i = buf.indexOf('\n')) >= 0) {
+          const ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          const f = ln.split(' ');
+          if (f[0] === 'ok') { wallRetry = 0; try { w.showInactive(); } catch (e) {} finish(true); }
+          else if (f[0] === 'fail') { finish(false); }
+          else if ((f[0] === 'm' || f[0] === 'c') && w && !w.isDestroyed()) {
+            const sf = screen.getPrimaryDisplay().scaleFactor || 1;
+            w.webContents.send('ku-wall-mouse', { x: +f[1] / sf, y: +f[2] / sf, over: f[0] === 'c' || f[3] === '1', click: f[0] === 'c' });
+          }
+        }
+      });
+      p.on('exit', () => {
+        if (wallProc === p) wallProc = null;
+        finish(false);
+        // explorer ikijianzisha upya dirisha linapotea: tunalijenga tena
+        if (wallWanted && !quitting && wallRetry < 5) { wallRetry++; if (wallWin && !wallWin.isDestroyed()) wallWin.destroy(); wallWin = null; setTimeout(() => wallWanted && startWall(), 4000); }
+        else if (!done || !wallWanted) { if (wallWin && !wallWin.isDestroyed()) wallWin.destroy(); wallWin = null; }
+      });
+      p.on('error', () => finish(false));
+    });
+    w.on('closed', () => { if (wallWin === w) wallWin = null; });
+    setTimeout(() => finish(false), 15000);
+  }).then(ok => { if (!ok) { const keep = wallWanted && wallProc; if (!keep) { if (wallWin && !wallWin.isDestroyed()) wallWin.destroy(); wallWin = null; } } return ok; });
+}
+ipcMain.handle('ku:setLiveWall', async (e, on) => {
+  if (!on) { stopWall(); writeLive(false); return { ok: true, on: false }; }
+  const ok = await startWall(); writeLive(ok); if (!ok) stopWall();
+  return { ok, on: ok };
+});
+ipcMain.handle('ku:liveWallStatus', () => ({ on: !!(wallWin && !wallWin.isDestroyed() && wallProc), supported: process.platform === 'win32' && fs.existsSync(KUWALL()) }));
+ipcMain.on('ku:wallAction', (e, a) => {
+  if (!win) return;
+  win.show(); win.focus();
+  win.webContents.send('ku-action', a);
+});
+
 /* ---------- Kuanza ---------- */
 if (MODE === 'saver') {
   app.whenReady().then(startSaver);
@@ -187,9 +257,9 @@ if (MODE === 'saver') {
     app.setAppUserModelId('tz.kalenda.uhamiaji');
     app.whenReady().then(() => {
       createWindow(!startHidden);
-      if (MODE === 'app') createTray();
+      if (MODE === 'app') { createTray(); if (readLive()) setTimeout(() => startWall(), 2500); }
     });
-    app.on('before-quit', () => { quitting = true; });
+    app.on('before-quit', () => { quitting = true; wallWanted = false; if (wallProc) try { wallProc.kill(); } catch (e) {} });
     app.on('window-all-closed', () => { if (MODE === 'config') app.quit(); });
   }
 }

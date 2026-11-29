@@ -4,4 +4,6 @@
     <string name="title_activity_main">Kalenda ya Mjue Jirani Yako</string>
     <string name="package_name">tz.kalenda.uhamiaji</string>
     <string name="custom_url_scheme">tz.kalenda.uhamiaji</string>
+    <string name="live_wall_desc">Mbuga za Tanzania zinazosonga, saa, tarehe na vikumbusho vyako.</string>
+    <string name="live_wall_name">Mjue Jirani Yako</string>
 </resources>

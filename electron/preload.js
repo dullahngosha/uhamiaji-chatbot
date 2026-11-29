@@ -3,6 +3,11 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('kuDesk', {
   isSaver: process.argv.includes('--ku-saver'),
+  isWall: process.argv.includes('--ku-wall'),
+  setLiveWall: on => ipcRenderer.invoke('ku:setLiveWall', !!on),
+  liveWallStatus: () => ipcRenderer.invoke('ku:liveWallStatus'),
+  wallAction: a => ipcRenderer.send('ku:wallAction', String(a || '')),
+  onWallMouse: cb => ipcRenderer.on('ku-wall-mouse', (e, m) => cb(m)),
   snapshot: () => ipcRenderer.sendSync('ku:getSnapshot'),
   saveSnapshot: json => ipcRenderer.send('ku:saveSnapshot', json),
   pickFolder: () => ipcRenderer.invoke('ku:pickFolder'),

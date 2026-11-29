@@ -38,6 +38,18 @@
             <meta-data android:name="android.service.dream" android:resource="@xml/kalenda_dream" />
         </service>
 
+        <!-- Wallpaper inayosonga -->
+        <service
+            android:name=".KuLiveWallpaper"
+            android:exported="true"
+            android:label="@string/live_wall_name"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/ku_live_wallpaper" />
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

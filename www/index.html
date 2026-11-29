@@ -41,6 +41,7 @@
       <div class="home-grid">
         <div class="hero">
           <div class="org"><div class="stage3d"><img class="org-logo logo3d" id="heroLogo" src="img/mjue-jirani-logo.png" alt="Mjue Jirani Yako"></div></div>
+          <div class="brandline"><i class="flagbar"></i><span>MJUE JIRANI YAKO · LINDA TAIFA LAKO</span></div>
           <div class="greet" id="hGreet">Habari</div>
           <div class="clock"><span id="hTime">--:--</span><small id="hSec"></small><em id="hAmPm"></em></div>
           <div class="date" id="hDate"></div>
@@ -142,6 +143,7 @@
               <p class="hint desk-only">Picha ya mbuga inayoonekana sasa, pamoja na jina la mahali ilipopigwa, inakuwa background ya desktop yako.</p>
               <p class="hint and-only">Picha ya mbuga inayoonekana sasa, pamoja na jina la mahali ilipopigwa, inakuwa background ya simu yako.</p>
               <div class="seg and-only" id="wpWhich"><button data-v="home">Nyumbani</button><button data-v="lock">Lock screen</button><button data-v="both">Zote</button></div>
+              <label class="row"><input type="checkbox" id="wpLive"> Wallpaper inayosonga, yenye vikumbusho hafifu</label>
               <label class="row"><input type="checkbox" id="wallAuto"> Ibadilike yenyewe kila dakika 30</label>
               <div class="actions"><button type="button" class="btn gold" id="wallNow">Weka kama Wallpaper</button></div>
             </div>
@@ -173,7 +175,12 @@
             <textarea id="urlList" rows="4" placeholder="Bandika kiungo kimoja cha picha kwa kila mstari (https://...jpg)"></textarea>
             <button class="btn" id="saveUrls">Hifadhi viungo</button>
           </div>
-          <label class="row">Badilisha picha kila <select id="slideSec"><option value="30">sekunde 30</option><option value="60">dakika 1</option><option value="300">dakika 5</option><option value="900">dakika 15</option><option value="1800">dakika 30</option><option value="3600">saa 1</option></select></label>
+          <div class="pic-mode">
+            <span class="pm-l">Picha zibadilike</span>
+            <div class="seg" id="slideSeg"><button data-v="0">Zisimame</button><button data-v="900">Dakika 15</button><button data-v="1800">Dakika 30</button><button data-v="3600">Saa 1</button></div>
+          </div>
+          <p class="hint" id="pinHint"></p>
+          <div class="pick-grid" id="pickGrid"></div>
         </div>
         <div class="card">
           <h3>Saa na skrini nzima</h3>
@@ -213,6 +220,20 @@
 </div>
 
 <!-- SKRINI NZIMA / SCREEN SAVER -->
+<!-- WALLPAPER INAYOSONGA: vikumbusho hafifu vinavyokolea ukisogeza kipanya -->
+<div id="wall" aria-hidden="true">
+  <div class="wl-main">
+    <div class="brandline"><i class="flagbar"></i><span>MJUE JIRANI YAKO · LINDA TAIFA LAKO</span></div>
+    <div class="wl-greet" id="wlGreet"></div>
+    <div class="wl-clock"><span id="wlTime"></span><small id="wlSec"></small><em id="wlAmPm"></em></div>
+    <div class="wl-date" id="wlDate"></div>
+    <div class="wl-box">
+      <div class="wl-list" id="wlList"></div>
+      <button type="button" class="wl-chip" data-act="hamahama"><img src="hamahama/assets/mr-hamahama.png" alt=""><span>Uliza Mr. HamaHama</span></button>
+    </div>
+  </div>
+</div>
+
 <div id="intro" aria-hidden="true"><div class="stage3d"><img class="logo3d intro-logo" src="img/mjue-jirani-logo.png" alt=""></div></div>
 
 <div id="saver" aria-hidden="true">
@@ -281,5 +302,6 @@
 <!-- Mr. HamaHama: chatbot ya repo dullahngosha/uhamiaji-chatbot (inafanya kazi bila intaneti) -->
 <script src="hamahama/knowledge.js"></script>
 <script src="hamahama/embed.js" data-kb="https://dullahngosha.github.io/uhamiaji-chatbot/data/knowledge.json"></script>
+  <div class="made" aria-label="Made with Love by Ngosha Multimedia">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.2 0 3.7 1.2 5.2 3 1.5-1.8 3-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg> Love by <b>Ngosha Multimedia</b></div>
 </body>
 </html>

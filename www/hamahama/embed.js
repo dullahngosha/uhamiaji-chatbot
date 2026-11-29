@@ -57,7 +57,7 @@ function start(script) {
     sw: {
       subtitle: 'Msaidizi wako wa Uhamiaji', online: 'Mtandaoni',
       welcome: 'Karibu! Mimi ni Mr. HamaHama, msaidizi wa kidijitali wa Idara ya Uhamiaji Tanzania.',
-      pick: 'Chagua huduma unayohitaji kuona maswali na majibu yake, au andika swali lako hapa chini.',
+      pick: 'Chagua huduma, kisha bonyeza swali kuona jibu lake.',
       popular: 'Maswali yanayoulizwa zaidi', topics: 'Mafungu ya huduma', placeholder: 'Andika swali lako...',
       home: 'Menyu kuu', back: 'Rudi', steps: 'Hatua', answer: 'Jibu',
       related: 'Maswali mengine yanayohusiana', helpful: 'Je, jibu hili limekusaidia?',
@@ -72,7 +72,7 @@ function start(script) {
     en: {
       subtitle: 'Your Immigration Assistant', online: 'Online',
       welcome: 'Welcome! I am Mr. HamaHama, the digital assistant of the Tanzania Immigration Department.',
-      pick: 'Choose a service to see its questions and answers, or type your question below.',
+      pick: 'Choose a service, then tap a question to see its answer.',
       popular: 'Most asked questions', topics: 'Service topics', placeholder: 'Type your question...',
       home: 'Main menu', back: 'Back', steps: 'Steps', answer: 'Answer',
       related: 'Related questions', helpful: 'Was this answer helpful?',
@@ -124,7 +124,7 @@ function start(script) {
     '</div>' +
     '<div class="hh-chat" role="region" aria-live="polite"></div>' +
     '<div class="hh-compose">' +
-      '<form class="hh-box"><input type="text" autocomplete="off" maxlength="200"><button type="submit" class="hh-send">' + icon('send') + '</button></form>' +
+      '<form class="hh-box" hidden style="display:none"><input type="hidden"><button type="submit" class="hh-send" tabindex="-1"></button></form>' + // Kalenda: hakuna kuandika, ni kubonyeza tu
       '<div class="hh-powered">Powered by <b>Ngosha Multimedia</b> · NgoshaChatBot</div>' +
     '</div>';
   var launcher = el('button', 'hh-launcher');
@@ -629,7 +629,7 @@ function start(script) {
         showHome();
       });
     }
-    if (show) setTimeout(function () { input.focus({ preventScroll: true }); }, 60);
+    // hakuna sehemu ya kuandika: focus inabaki kwenye maswali
     else launcher.focus();
   }
   launcher.addEventListener('click', function () { toggle(true); });

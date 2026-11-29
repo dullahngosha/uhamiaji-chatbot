@@ -14,6 +14,8 @@
   const desk = window.kuDesk || null;                       // Electron preload
   const cap = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? window.Capacitor : null;
   const dream = /[?&]dream=1/.test(location.search);       // screen saver ya Android (Daydream)
+  const wall = /[?&]wall=1/.test(location.search) || !!(window.kuDesk && window.kuDesk.isWall); // wallpaper inayosonga (Windows)
+  if (wall) document.body.classList.add('is-wall');
   if (desk) document.body.classList.add('is-desk');
   if (cap) document.body.classList.add('is-and');
 
@@ -21,7 +23,7 @@
   const KEY = 'ku.v1';
   const defaults = {
     items: [],
-    settings: { name: '', wallpaper: false, photoSrc: 'builtin', slideSec: 1800, h24: true, showSec: true, idleMin: 2, svWait: 5, wpWhich: 'both', sound: 'kengele', urls: [], folder: '', logo: '', keepAwake: true, autoStart: true }
+    settings: { name: '', wallpaper: false, photoSrc: 'builtin', slideSec: 1800, pin: '', h24: true, showSec: true, idleMin: 2, svWait: 5, wpWhich: 'both', wpLive: true, sound: 'kengele', urls: [], folder: '', logo: '', keepAwake: true, autoStart: true }
   };
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { S = null; }
@@ -37,7 +39,7 @@
   if (!S.v3) { S.v3 = 1; S.settings.slideSec = 1800; }                      // toleo 1.2: picha hubadilika kila dakika 30
   if (!S.settings.name && desk && desk.userName) { try { const u = desk.userName(); if (u) S.settings.name = u; } catch (e) {} }
   const ownerName = () => String(S.settings.name || '').trim().split(/\s+/).slice(0, 2).join(' ');
-  const save = () => { if (dream) return; const j = JSON.stringify(S); localStorage.setItem(KEY, j); if (desk && !desk.isSaver) desk.saveSnapshot(j); syncNative(); };
+  const save = () => { if (dream || wall) return; const j = JSON.stringify(S); localStorage.setItem(KEY, j); if (desk && !desk.isSaver) desk.saveSnapshot(j); syncNative(); };
 
   /* IndexedDB kwa picha zilizopakiwa */
   const idb = {
@@ -67,7 +69,7 @@
   const TT = { ok: ['check', 'Imefanikiwa'], info: ['info', 'Taarifa'], warn: ['alert', 'Angalia'], err: ['x', 'Imeshindikana'], alarm: ['bell', 'Kikumbusho'] };
   function toast(msg, o) {
     o = o || {};
-    const box = $('#toasts'); if (!box || (desk && desk.isSaver) || dream) return;
+    const box = $('#toasts'); if (!box || (desk && desk.isSaver) || dream || wall) return;
     const type = o.type || (/imeshindikana|si sahihi|hazijaruhusiwa|haipatikani/i.test(msg) ? 'err' : 'ok');
     const ms = o.ms || (o.action ? 6500 : 3800);
     const el = document.createElement('div');
@@ -191,6 +193,7 @@
   }
 
   function checkDue(now) {
+    if (wall) return; // alarm zinalia kwenye app kuu tu
     S.items.forEach(it => {
       if (it.enabled === false) return;
       if (it.snoozeUntil && now >= it.snoozeUntil) return fire(it);
@@ -206,6 +209,7 @@
 
   /* ---------- Taarifa za Android (LocalNotifications) ---------- */
   async function syncNative() {
+    syncWall();
     if (!cap || !cap.Plugins.LocalNotifications) return;
     const LN = cap.Plugins.LocalNotifications;
     try {
@@ -268,15 +272,17 @@
     else if (st.photoSrc === 'uploads') { upUrls.forEach(u => URL.revokeObjectURL(u)); const all = await idb.all(); upUrls = all.map(p => URL.createObjectURL(p.blob)); list = upUrls.map(u => ({ url: u, title: '' })); }
     else if (st.photoSrc === 'urls') list = (st.urls || []).map(u => ({ url: u, title: '' }));
     if (!list.length) list = builtinList();
-    photos = list; shownKey = ''; skip = 0; nextSlide();
+    photos = list; shownKey = ''; skip = 0; nextSlide(); renderPicks();
   }
   const slotMs = () => Math.max(10, +S.settings.slideSec || 1800) * 1000;
+  // "Zisimame": picha moja tu (iliyochaguliwa, au iliyokuwa ikionekana)
+  const pinIdx = () => { const pn = S.settings.pin; if (!pn || +S.settings.slideSec) return -1; return photos.findIndex(p => p.url === pn); };
   function nextSlide() {
     clearTimeout(slideTimer);
     if (!photos.length) return;
     const ms = slotMs(), slot = Math.floor(Date.now() / ms);
     slideTimer = setTimeout(() => { skip = 0; nextSlide(); }, ms - (Date.now() % ms) + 400);
-    const idx = (slot + skip) % photos.length, p = photos[idx], key = slot + ':' + idx + ':' + p.url.slice(-40);
+    const pi = pinIdx(), idx = pi >= 0 ? pi : (slot + skip) % photos.length, p = photos[idx], key = (pi >= 0 ? 'pin' : slot) + ':' + idx + ':' + p.url.slice(-40);
     if (key === shownKey) return;
     const img = new Image();
     img.onload = () => {
@@ -311,17 +317,36 @@
           const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
           const iw = img.naturalWidth || W, ih = img.naturalHeight || H, k = Math.max(W / iw, H / ih);
           g.drawImage(img, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
-          if (p.title) {
-            const f = Math.round(W * (portrait ? .03 : .0125)), x = Math.round(W * .03), y = Math.round(H - (portrait ? H * .2 : H * .11));
-            const t1 = p.title, t2 = (p.area || '') + (p.by ? '  ·  Picha: ' + p.by : '');
-            g.font = `700 ${f}px Outfit, sans-serif`; const w1 = g.measureText(t1).width;
-            g.font = `400 ${Math.round(f * .7)}px Poppins, sans-serif`; const w2 = g.measureText(t2).width;
-            const bw = Math.max(w1, w2) + f * 1.6, bh = f * 2.9;
-            g.fillStyle = 'rgba(8,16,40,.42)'; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2;
-            g.beginPath(); if (g.roundRect) g.roundRect(x, y, bw, bh, bh / 2.4); else g.rect(x, y, bw, bh); g.fill(); g.stroke();
-            g.fillStyle = '#fff'; g.font = `700 ${f}px Outfit, sans-serif`; g.fillText(t1, x + f * .8, y + f * 1.3);
-            g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `400 ${Math.round(f * .7)}px Poppins, sans-serif`; g.fillText(t2, x + f * .8, y + f * 2.3);
-          }
+          // Kivuli laini upande wa maandishi, kisha mstari wa chapa na tarehe (saa hai iko kwenye wallpaper inayosonga)
+          const gr = portrait ? g.createLinearGradient(0, 0, 0, H * .6) : g.createLinearGradient(0, 0, W * .62, 0);
+          gr.addColorStop(0, 'rgba(4,14,24,.46)'); gr.addColorStop(.6, 'rgba(4,14,24,.14)'); gr.addColorStop(1, 'rgba(4,14,24,0)');
+          g.fillStyle = gr; g.fillRect(0, 0, W, H);
+          const u = portrait ? W / 100 : H / 100, x = portrait ? W * .07 : W * .06, y = portrait ? H * .22 : H * .44;
+          const fb = [[0, .38, '#1eb53a'], [.38, .44, '#fcd116'], [.44, .56, '#111'], [.56, .62, '#fcd116'], [.62, 1, '#00a3dd']], bw = u * 6.4;
+          fb.forEach(([a0, a1, col]) => { g.fillStyle = col; g.fillRect(x + bw * a0, y - u * .5, bw * (a1 - a0), u * .5); });
+          g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = u * 1.2;
+          g.font = `700 ${Math.round(u * 1.25)}px Outfit, sans-serif`;
+          if ('letterSpacing' in g) g.letterSpacing = Math.round(u * .4) + 'px';
+          g.fillText('MJUE JIRANI YAKO · LINDA TAIFA LAKO', x + bw + u * 1.4, y);
+          if ('letterSpacing' in g) g.letterSpacing = '0px';
+          g.font = `800 ${Math.round(u * (portrait ? 4.2 : 4.4))}px Outfit, sans-serif`;
+          g.fillText(fmtDate(new Date()), x, y + u * 6.2);
+          // sahihi ndogo chini kulia (juu ya taskbar)
+          const ms = Math.max(12, Math.round(u * 1.05)), my = H - (portrait ? u * 9 : u * 6.5);
+          g.font = `500 ${ms}px Poppins, sans-serif`; g.textAlign = 'right'; g.shadowBlur = ms * .5;
+          const nm = 'Ngosha Multimedia', t2 = ' Love by ';
+          g.font = `600 ${ms}px Poppins, sans-serif`; const wN = g.measureText(nm).width;
+          g.fillStyle = 'rgba(255,255,255,.88)'; let rx = W - (portrait ? W * .05 : u * 3);
+          g.fillText(nm, rx, my); rx -= wN;
+          g.font = `500 ${ms}px Poppins, sans-serif`; g.fillStyle = 'rgba(255,255,255,.66)';
+          g.fillText(t2, rx, my); rx -= g.measureText(t2).width;
+          const hr = ms * .36, hx = rx - hr * 1.3, hy = my - ms * .38;
+          g.fillStyle = '#e5484d'; g.beginPath(); g.moveTo(hx, hy + hr);
+          g.bezierCurveTo(hx - hr * 2.1, hy - hr * .2, hx - hr * .9, hy - hr * 1.7, hx, hy - hr * .55);
+          g.bezierCurveTo(hx + hr * .9, hy - hr * 1.7, hx + hr * 2.1, hy - hr * .2, hx, hy + hr); g.fill();
+          rx -= hr * 2.6; g.fillStyle = 'rgba(255,255,255,.66)'; g.fillText('Made with ', rx, my);
+          g.textAlign = 'left';
+          g.shadowBlur = 0;
           res(c.toDataURL('image/jpeg', .9));
         } catch (e) { res(null); }
       };
@@ -330,7 +355,8 @@
   }
   let wpBusy = false;
   async function maybeWallpaper(p, key, force) {
-    if (!S.settings.wallpaper || wpBusy || dream || (desk && desk.isSaver)) return;
+    if (!S.settings.wallpaper || wpBusy || dream || wall || (desk && desk.isSaver)) return;
+    if (!force && desk && S.settings.wpLive) return; // wallpaper inayosonga ikiwa imewashwa, picha tuli haibadilishwi
     if (!force && (S.lastWp === key || cap)) return;   // Android: WallpaperWorker hubadilisha yenyewe kila dakika 30
     const can = (desk && desk.setWallpaper) || (cap && cap.Plugins.KuSaver);
     if (!can) { if (force) { const d = await renderWallpaper(p); if (d) { const a = document.createElement('a'); a.href = d; a.download = 'wallpaper-' + (p.title || 'kalenda').replace(/\W+/g, '-') + '.jpg'; a.click(); toast('Picha imepakuliwa. Ifungue, kisha chagua Set as wallpaper.', { type: 'info', title: 'Wallpaper: ' + (p.title || ''), icon: '🖼' }); } } return; }
@@ -346,7 +372,7 @@
     } catch (e) { if (force) toast('Jaribu tena, au weka picha mwenyewe kutoka kwenye Gallery.', { type: 'err', title: 'Wallpaper haikuwekwa' }); }
     finally { wpBusy = false; }
   }
-  const currentPhoto = () => { if (!photos.length) return null; const slot = Math.floor(Date.now() / slotMs()), i = (slot + skip) % photos.length; return { p: photos[i], key: slot + ':' + i }; };
+  const currentPhoto = () => { if (!photos.length) return null; const pi = pinIdx(), slot = Math.floor(Date.now() / slotMs()), i = pi >= 0 ? pi : (slot + skip) % photos.length; return { p: photos[i], key: (pi >= 0 ? 'pin' : slot) + ':' + i }; };
 
   /* ---------- Saa (tick) ---------- */
   let lastMinute = -1;
@@ -354,12 +380,14 @@
     const now = new Date(), f = fmtTime(now), sec = S.settings.showSec ? pad(now.getSeconds()) : '';
     $('#hTime').textContent = f.t; $('#hSec').textContent = sec; $('#hAmPm').textContent = f.ap;
     $('#svTime').textContent = f.t; $('#svSec').textContent = sec; $('#svAmPm').textContent = f.ap;
+    if (wall) { $('#wlTime').textContent = f.t; $('#wlSec').textContent = pad(now.getSeconds()); $('#wlAmPm').textContent = f.ap || ''; }
     if (now.getMinutes() !== lastMinute) {
       lastMinute = now.getMinutes();
+      renderWall();
       const g = greeting(now.getHours()), ds = fmtDate(now);
       const nm = ownerName(); $('#hGreet').textContent = g + (nm ? ', ' + nm : ''); $('#svGreet').textContent = g + (nm ? ', ' + nm : '');
       $('#hDate').textContent = ds; $('#svDate').textContent = ds;
-      const h = holOf(now); $('#hHol').textContent = h ? '🇹🇿 ' + h : '';
+      const h = holOf(now); $('#hHol').textContent = h || '';
       if (now.getHours() === 0 && now.getMinutes() === 0) render();
       renderNext();
     }
@@ -513,7 +541,7 @@
   function renderLearn() {
     $('#jiraniGrid').innerHTML = D.jirani.map((j, i) => `<div class="jc"><div class="n">${pad(i + 1)}</div><h4>${esc(j.t)}</h4><p>${esc(j.d)}</p></div>`).join('');
     const q = ($('#tipSearch').value || '').toLowerCase();
-    $('#tipGrid').innerHTML = D.tips.filter(t => !q || (t.t + ' ' + t.d).toLowerCase().includes(q)).map(t => `<div class="tc"><div class="e">${t.icon}</div><h4>${esc(t.t)}</h4><p>${esc(t.d)}</p></div>`).join('') || '<p class="hint">Hakuna tip inayolingana.</p>';
+    $('#tipGrid').innerHTML = D.tips.filter(t => !q || (t.t + ' ' + t.d).toLowerCase().includes(q)).map(t => `<div class="tc"><h4>${esc(t.t)}</h4><p>${esc(t.d)}</p></div>`).join('') || '<p class="hint">Hakuna tip inayolingana.</p>';
   }
   $('#tipSearch').oninput = renderLearn;
   let qz = { i: 0, score: 0, answered: false };
@@ -598,7 +626,7 @@
     const st = S.settings;
     $$('#photoSrc button').forEach(b => b.classList.toggle('on', b.dataset.v === st.photoSrc));
     $$('.src-panel').forEach(p => p.classList.toggle('on', p.dataset.p === st.photoSrc));
-    $('#slideSec').value = st.slideSec; $('#ownerName').value = st.name || ''; $('#wallAuto').checked = !!st.wallpaper; $('#h24').checked = st.h24; $('#showSec').checked = st.showSec; $('#idleMin').value = st.idleMin;
+    renderPicks(); $('#ownerName').value = st.name || ''; $('#wallAuto').checked = !!st.wallpaper; $('#wpLive').checked = st.wpLive !== false; $('#h24').checked = st.h24; $('#showSec').checked = st.showSec; $('#idleMin').value = st.idleMin;
     $('#keepAwake').checked = st.keepAwake; $('#autoStart').checked = st.autoStart; $('#svWait').value = st.svWait || 5;
     $$('#wpWhich button').forEach(b => b.classList.toggle('on', b.dataset.v === (st.wpWhich || 'both')));
     $$('#soundSel button').forEach(b => b.classList.toggle('on', b.dataset.v === st.sound));
@@ -608,17 +636,57 @@
     idb.all().then(all => { $('#thumbs').innerHTML = all.slice(0, 40).map(p => `<div style="background-image:url(${URL.createObjectURL(p.blob)})"></div>`).join(''); });
   }
   $('#photoSrc').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.photoSrc = b.dataset.v; save(); renderSettings(); loadPhotos(); toast(b.textContent, { type: 'info', title: 'Chanzo cha picha', icon: '🖼' }); };
-  $('#slideSec').onchange = e => { S.settings.slideSec = +e.target.value; save(); shownKey = ''; nextSlide(); toast('Picha zitabadilika kila ' + e.target.selectedOptions[0].textContent + '.', { title: 'Muda wa picha', icon: '🔄' }); };
+  function renderPicks() {
+    const st = S.settings, v = String(+st.slideSec ? st.slideSec : 0);
+    document.querySelectorAll('#slideSeg button').forEach(b => { const on = b.dataset.v === v || (v !== '0' && !['900', '1800', '3600'].includes(v) && b.dataset.v === '1800'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const pin = +st.slideSec ? '' : st.pin;
+    $('#pinHint').textContent = pin ? 'Picha moja imechaguliwa. Bonyeza nyingine kuibadilisha, au chagua muda juu ili zizunguke tena.' : 'Bonyeza picha yoyote hapa chini ili ibaki hiyo hiyo kwenye skrini nzima na wallpaper.';
+    $('#pickGrid').innerHTML = photos.slice(0, 80).map((p, i) => `<button type="button" class="pick${pin && p.url === pin ? ' on' : ''}" data-i="${i}" style="background-image:url('${p.url.replace(/'/g, '%27')}')"><span>${esc(p.title || 'Picha ' + (i + 1))}</span><i>Imechaguliwa</i></button>`).join('');
+  }
+  function picksChanged() { save(); shownKey = ''; nextSlide(); renderPicks(); if (typeof syncAutoWp === 'function') syncAutoWp(); syncWall(); }
+  function setPin(url) { S.settings.slideSec = 0; S.settings.pin = url; picksChanged(); }
+  $('#slideSeg').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const v = +b.dataset.v;
+    if (!v) { const c = currentPhoto(); setPin(c ? c.p.url : ''); toast('Picha inayoonekana sasa itabaki hiyo hiyo.', { title: 'Picha zimesimama' }); return; }
+    S.settings.slideSec = v; S.settings.pin = ''; picksChanged();
+    toast('Picha zitabadilika kila ' + b.textContent.toLowerCase() + '.', { title: 'Muda wa picha' });
+  };
+  $('#pickGrid').onclick = e => { const b = e.target.closest('.pick'); if (!b) return; const p = photos[+b.dataset.i]; if (!p) return; setPin(p.url); toast((p.title || 'Picha hii') + ' itabaki kwenye skrini.', { title: 'Picha imechaguliwa' }); };
   const setName = v => { S.settings.name = String(v || '').trim().slice(0, 40); S.nameAsked = 1; save(); lastMinute = -1; tick(); };
   $('#ownerName').onchange = e => { setName(e.target.value); toast(S.settings.name ? 'Litaonekana kwenye salamu na screen saver.' : 'Salamu zitakuwa bila jina.', S.settings.name ? { title: `Jina limehifadhiwa: ${ownerName()}`, icon: '👤' } : { type: 'info', title: 'Jina limeondolewa' }); };
-  const syncAutoWp = () => { const P = cap?.Plugins.KuSaver; if (!P || !P.setAutoWallpaper) return; P.setAutoWallpaper({ on: !!S.settings.wallpaper, which: S.settings.wpWhich || 'both', items: (window.KU_PARKS || []).map(p => ({ f: p.f, t: p.park, a: p.area, by: p.by })) }).catch(() => {}); };
+  const syncAutoWp = () => { const P = cap?.Plugins.KuSaver; if (!P || !P.setAutoWallpaper) return; P.setAutoWallpaper({ on: !!S.settings.wallpaper, which: S.settings.wpWhich || 'both', items: pinnedParks().map(p => ({ f: p.f, t: p.park, a: p.area, by: p.by })) }).catch(() => {}); };
   if (cap) setTimeout(syncAutoWp, 1500);
   $('#wallAuto').onchange = e => {
     S.settings.wallpaper = e.target.checked; save(); syncAutoWp();
     if (e.target.checked) { const c = currentPhoto(); if (c) maybeWallpaper(c.p, c.key, true); toast('Wallpaper itabadilika yenyewe kila dakika 30, kwa mbuga mpya.', { title: 'Wallpaper hai imewashwa', icon: '🔄' }); }
     else toast('Wallpaper ya sasa itabaki kama ilivyo.', { type: 'info', title: 'Wallpaper hai imezimwa', icon: '⏸' });
   };
-  const setWallNow = () => { const c = currentPhoto(); if (!c) return toast('Subiri picha zipakie kwanza.', { type: 'warn', title: 'Hakuna picha bado' }); const was = S.settings.wallpaper; S.settings.wallpaper = true; maybeWallpaper(c.p, c.key, true).then(() => { S.settings.wallpaper = was; save(); }); };
+  let livePending = false;
+  const setWallNow = async () => {
+    const c = currentPhoto(); if (!c) return toast('Subiri picha zipakie kwanza.', { type: 'warn', title: 'Hakuna picha bado' });
+    const K = cap && cap.Plugins.KuSaver;
+    if (S.settings.wpLive && desk && desk.setLiveWall) {
+      const d = await renderWallpaper(c.p); if (d) await desk.setWallpaper(d).catch(() => {}); // picha tuli ya akiba app ikifungwa
+      const r = await desk.setLiveWall(true).catch(() => ({ ok: false }));
+      S.liveOn = !!(r && r.ok); save();
+      if (S.liveOn) toast('Picha zinasogea nyuma ya ikoni za desktop. Sogeza kipanya karibu na vikumbusho kuvibonyeza.', { title: 'Wallpaper inayosonga imewekwa', icon: '🖼', ms: 6500 });
+      else toast('Windows haikuruhusu wallpaper inayosonga kwenye kompyuta hii. Picha tuli imewekwa badala yake.', { type: 'warn', title: 'Imewekwa picha tuli', ms: 7000 });
+      return;
+    }
+    if (S.settings.wpLive && K && K.openLiveWallpaper) {
+      syncWall(); S.settings.wallpaper = false; save(); syncAutoWp(); livePending = true;
+      toast('Bonyeza "Set wallpaper" kwenye ukurasa unaofuata, kisha rudi hapa.', { type: 'info', title: 'Wallpaper inayosonga', icon: '📱', ms: 6000 });
+      setTimeout(() => K.openLiveWallpaper().catch(() => { livePending = false; toast('Kifaa hiki hakiruhusu wallpaper inayosonga. Zima chaguo hilo uweke picha tuli.', { type: 'err', title: 'Haikufunguka' }); }), 700);
+      return;
+    }
+    if (desk && desk.setLiveWall && S.liveOn) { desk.setLiveWall(false); S.liveOn = false; }
+    const was = S.settings.wallpaper; S.settings.wallpaper = true; maybeWallpaper(c.p, c.key, true).then(() => { S.settings.wallpaper = was; save(); });
+  };
+  $('#wpLive').onchange = e => {
+    S.settings.wpLive = e.target.checked; save();
+    if (!e.target.checked && desk && desk.setLiveWall && S.liveOn) { desk.setLiveWall(false); S.liveOn = false; save(); toast('Picha tuli itabaki kwenye desktop.', { type: 'info', title: 'Wallpaper inayosonga imezimwa', icon: '⏸' }); }
+    else toast(e.target.checked ? 'Bonyeza "Weka kama Wallpaper" kuiwasha.' : 'Wallpaper itakuwa picha tuli.', { type: 'info', title: e.target.checked ? 'Wallpaper inayosonga' : 'Picha tuli', icon: '🖼' });
+  };
   $('#wallNow').onclick = setWallNow; $('#heroWall').onclick = setWallNow;
   $('#wpWhich').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.wpWhich = b.dataset.v; save(); renderSettings(); syncAutoWp(); toast('Wallpaper itawekwa: ' + b.textContent, { type: 'info', title: 'Mahali pa wallpaper', icon: '📱' }); };
 
@@ -658,6 +726,10 @@
     }
     setTimeout(enterSaver, 80);
   };
+  if (cap && cap.Plugins.App) cap.Plugins.App.addListener('appStateChange', s => {
+    if (!s.isActive) return; takeLaunch();
+    if (livePending) { livePending = false; const K = cap.Plugins.KuSaver; K.liveStatus && K.liveStatus().then(r => toast(r && r.ours ? 'Picha zinasogea na vikumbusho vinaonekana kwa mbali. Gusa skrini kuvikoleza.' : 'Hukubonyeza "Set wallpaper". Jaribu tena ukipenda.', r && r.ours ? { title: 'Wallpaper inayosonga imewekwa', icon: '🖼', ms: 6500 } : { type: 'warn', title: 'Wallpaper bado haijawekwa' })).catch(() => {}); }
+  });
   if (cap && cap.Plugins.App) cap.Plugins.App.addListener('appStateChange', s => { if (s.isActive && dreamPending) { dreamPending = false; refreshSaverStatus(true).then(ok => { if (!ok) toast('Hukuchagua Kalenda ya Mjue Jirani Yako. Jaribu tena ukipenda.', { type: 'warn', title: 'Screen saver bado haijawekwa' }); }); } });
   $('#svTry').onclick = () => setTimeout(enterSaver, 80);
   $('#svWait').onchange = async e => {
@@ -735,14 +807,72 @@
     renderNext();
   }
 
+  /* ---------- Wallpaper inayosonga: vikumbusho hafifu, vinakolea ukisogeza kipanya ---------- */
+  function wallItems(max = 4) {
+    const now = new Date(), out = [];
+    S.items.forEach(it => {
+      if (it.enabled === false) return;
+      if (it.type === 'kazi' && !it.time) { if (it.date === ymd(now) && !it.done) out.push({ it, n: new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59).getTime(), lbl: 'Leo' }); return; }
+      const n = nextOccurrence(it, now); if (!n || n - now > 7 * 864e5) return;
+      const d = new Date(n), dd = Math.round((parseYmd(ymd(d)) - parseYmd(ymd(now))) / 864e5);
+      const day = dd === 0 ? 'Leo' : dd === 1 ? 'Kesho' : D.days[d.getDay()];
+      out.push({ it, n: +n, lbl: day + (it.time ? ' ' + fmtHM(it.time) : '') });
+    });
+    return out.sort((a, b) => a.n - b.n).slice(0, max).map(o => ({ id: o.it.id, type: o.it.type, title: o.it.title, when: o.lbl }));
+  }
+  function renderWall() {
+    if (!wall) return;
+    const now = new Date(), f = fmtTime(now);
+    $('#wlTime').textContent = f.t; $('#wlAmPm').textContent = f.ap || ''; $('#wlDate').textContent = fmtDate(now);
+    $('#wlSec').textContent = pad(now.getSeconds());
+    const nm = ownerName(); $('#wlGreet').textContent = greeting(now.getHours()) + (nm ? ', ' + nm : '');
+    const list = wallItems();
+    $('#wlList').innerHTML = list.length ? list.map(o => `<button type="button" class="wl-it ${o.type}" data-act="item:${esc(o.id)}">${svg(ICS[o.type])}<i>${esc(o.when)}</i><span>${esc(o.title)}</span></button>`).join('')
+      : '<div class="wl-empty">Hakuna vikumbusho vya karibuni</div>';
+  }
+  // Windows: dirisha liko nyuma ya ikoni za desktop, kwa hiyo kipanya kinaletwa na Electron
+  let wallHot = null, wallNearT = 0;
+  function wallPointer(x, y, over) {
+    const box = $('#wall'), r = box.getBoundingClientRect(), pad = 90;
+    const near = over && x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad;
+    box.classList.toggle('near', near); clearTimeout(wallNearT);
+    if (near) wallNearT = setTimeout(() => box.classList.remove('near'), 4000);
+    const el = over ? document.elementFromPoint(x, y) : null, hot = el && el.closest('[data-act]');
+    if (hot !== wallHot) { if (wallHot) wallHot.classList.remove('hot'); if (hot) hot.classList.add('hot'); wallHot = hot; }
+    return hot;
+  }
+  function doAction(a) {
+    if (!a || typeof a !== 'string') return;
+    if (a === 'hamahama') { go('home'); setTimeout(openChat, 200); return; }
+    if (a.startsWith('item:')) { const it = S.items.find(i => i.id === a.slice(5)); go('tasks'); if (it) setTimeout(() => openForm(it, it.type), 150); return; }
+    if (a.startsWith('view:')) go(a.slice(5));
+  }
+  if (wall) {
+    $('#wall').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; if (desk && desk.wallAction) desk.wallAction(b.dataset.act); else doAction(b.dataset.act); });
+    if (desk && desk.onWallMouse) desk.onWallMouse(m => { const hot = wallPointer(m.x, m.y, m.over); if (m.click && hot) desk.wallAction(hot.dataset.act); });
+    // data mpya kutoka app kuu (localStorage ile ile)
+    const reload = () => { try { const n = JSON.parse(localStorage.getItem(KEY)); if (n) { S.items = n.items || []; Object.assign(S.settings, n.settings || {}); } } catch (e) {} renderWall(); };
+    window.addEventListener('storage', e => { if (e.key === KEY) reload(); });
+    setInterval(reload, 30000);
+  }
+  // Picha iliyochaguliwa (ikiwa ni ya mbuga) inatumika pia na Android; vinginevyo zote zinazunguka
+  function pinnedParks() { const all = window.KU_PARKS || [], pn = +S.settings.slideSec ? '' : S.settings.pin; const one = pn ? all.filter(p => pn.endsWith('img/parks/' + p.f + '.jpg')) : []; return one.length ? one : all; }
+  // Android: wallpaper inayosonga (KuLiveWallpaper) inapata vikumbusho na picha kutoka hapa
+  function syncWall() {
+    const K = cap && cap.Plugins.KuSaver; if (!K || !K.setWallData) return;
+    const parks = pinnedParks().map(p => ({ f: p.f, title: p.park, area: p.area || '' }));
+    K.setWallData({ json: JSON.stringify({ items: wallItems(3), parks, slotMs: slotMs(), name: ownerName(), h24: !!S.settings.h24, days: D.days, months: D.months, greetings: D.greetings }) }).catch(() => {});
+  }
+  function takeLaunch() { const K = cap && cap.Plugins.KuSaver; if (K && K.takeLaunch) K.takeLaunch().then(r => { if (r && r.open) doAction(r.open); }).catch(() => {}); }
+
   /* ---------- Kuanza ---------- */
-  renderLearn(); renderQuiz(); renderSettings(); render(); tick(); loadPhotos();
-  if (!S.settings.name && !S.nameAsked && !dream && !(desk && desk.isSaver)) setTimeout(() => { $('#nameDlg').hidden = false; $('#nameIn').focus(); }, 900);
+  renderLearn(); renderQuiz(); renderSettings(); render(); tick(); loadPhotos(); renderWall(); if (cap) setTimeout(takeLaunch, 600);
+  if (!S.settings.name && !S.nameAsked && !dream && !wall && !(desk && desk.isSaver)) setTimeout(() => { $('#nameDlg').hidden = false; $('#nameIn').focus(); }, 900);
   setInterval(tick, 1000);
   initNative();
   if (desk) {
-    if (!desk.isSaver) { desk.saveSnapshot(JSON.stringify(S)); desk.setAutoStart(S.settings.autoStart); }
-    desk.onAction && desk.onAction(a => { if (a === 'saver') enterSaver(); else if (a.startsWith('view:')) go(a.slice(5)); });
+    if (!desk.isSaver && !wall) { desk.saveSnapshot(JSON.stringify(S)); desk.setAutoStart(S.settings.autoStart); }
+    desk.onAction && desk.onAction(a => { if (a === 'saver') enterSaver(); else if (a.startsWith('view:')) go(a.slice(5)); else doAction(a); });
     if (desk.isSaver) { document.body.classList.add('is-saver'); enterSaver(); }
   }
   if (dream) { document.body.classList.add('is-saver', 'is-dream'); enterSaver(); }

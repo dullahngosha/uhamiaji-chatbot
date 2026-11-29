@@ -18,6 +18,12 @@ window.KU_PARKS = [
   { f: 'nyerere-2', u: 'photo-1695303448919-abce6320891f', park: 'Hifadhi ya Taifa Nyerere', area: 'Pwani · Morogoro · Lindi', by: 'Aron Marinelli' },
   { f: 'serengeti-5', u: 'photo-1564101160531-4838e8a5f4e7', park: 'Hifadhi ya Taifa Serengeti', area: 'Mara · Simiyu', by: 'Jorge Tung' },
   { f: 'serengeti-6', u: 'photo-1580145575237-75fec2a0320b', park: 'Hifadhi ya Taifa Serengeti', area: 'Mara · Simiyu', by: 'Dawn Westveld' },
-  { f: 'serengeti-7', u: 'photo-1516426122078-c23e76319801', park: 'Hifadhi ya Taifa Serengeti', area: 'Mara · Simiyu', by: 'Hu Chen' }
+  { f: 'serengeti-7', u: 'photo-1516426122078-c23e76319801', park: 'Hifadhi ya Taifa Serengeti', area: 'Mara · Simiyu', by: 'Hu Chen' },
+  { f: 'zanzibar-1', u: 'photo-1575999502951-4ab25b5ca889', park: 'Fukwe za Zanzibar', area: 'Unguja · Zanzibar', by: 'Mulberry Digital' },
+  { f: 'ngorongoro-2', u: 'photo-1726075016723-6ea81c84925c', park: 'Hifadhi ya Ngorongoro', area: 'Arusha', by: 'Mwandwe Chileshe' },
+  { f: 'kilimanjaro-2', u: 'photo-1590159247828-50db87c9228e', park: 'Mlima Kilimanjaro', area: 'Kilimanjaro', by: 'Yoad Shejtman' },
+  { f: 'zanzibar-2', u: 'photo-1620896712848-d05411ec91ec', park: 'Matemwe, Zanzibar', area: 'Unguja · Zanzibar', by: 'Crispin Jones' },
+  { f: 'ngorongoro-3', u: 'photo-1600637468460-1fa84e8eddea', park: 'Hifadhi ya Ngorongoro', area: 'Arusha', by: 'Ben Preater' },
+  { f: 'zanzibar-3', u: 'photo-1545585043-c061d1abaabd', park: 'Paje, Zanzibar', area: 'Unguja · Zanzibar', by: 'Majkl Velner' }
 ];
 if (typeof module !== 'undefined') module.exports = window.KU_PARKS;

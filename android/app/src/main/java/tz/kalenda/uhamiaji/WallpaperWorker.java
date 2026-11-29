@@ -56,19 +56,23 @@ public class WallpaperWorker extends Worker {
         float k = Math.max((float) W / src.getWidth(), (float) H / src.getHeight());
         int sw = Math.round(W / k), sh = Math.round(H / k), sx = (src.getWidth() - sw) / 2, sy = (src.getHeight() - sh) / 2;
         g.drawBitmap(src, new Rect(sx, sy, sx + sw, sy + sh), new Rect(0, 0, W, H), new Paint(Paint.FILTER_BITMAP_FLAG));
-        if (title != null && !title.isEmpty()) {
-            float f = W * 0.036f, x = W * 0.05f, y = H * 0.78f;
-            Paint p1 = new Paint(Paint.ANTI_ALIAS_FLAG); p1.setColor(Color.WHITE); p1.setTextSize(f); p1.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
-            Paint p2 = new Paint(Paint.ANTI_ALIAS_FLAG); p2.setColor(Color.argb(210, 255, 255, 255)); p2.setTextSize(f * 0.68f);
-            String t1 = "📍 " + title, t2 = (area == null ? "" : area) + (by == null || by.isEmpty() ? "" : "  ·  Picha: " + by);
-            float bw = Math.max(p1.measureText(t1), p2.measureText(t2)) + f * 1.6f, bh = f * 2.9f;
-            Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG); bg.setColor(Color.argb(110, 8, 16, 40));
-            Paint st = new Paint(Paint.ANTI_ALIAS_FLAG); st.setStyle(Paint.Style.STROKE); st.setStrokeWidth(2); st.setColor(Color.argb(90, 255, 255, 255));
-            RectF r = new RectF(x, y, x + bw, y + bh);
-            g.drawRoundRect(r, bh / 2.4f, bh / 2.4f, bg); g.drawRoundRect(r, bh / 2.4f, bh / 2.4f, st);
-            g.drawText(t1, x + f * 0.8f, y + f * 1.3f, p1);
-            g.drawText(t2, x + f * 0.8f, y + f * 2.3f, p2);
-        }
+        // kivuli laini juu, mstari wa chapa na tarehe (saa hai iko kwenye wallpaper inayosonga)
+        Paint sh = new Paint();
+        sh.setShader(new android.graphics.LinearGradient(0, 0, 0, H * 0.6f, Color.argb(118, 4, 14, 24), Color.argb(0, 4, 14, 24), android.graphics.Shader.TileMode.CLAMP));
+        g.drawRect(0, 0, W, H, sh);
+        float u = W / 100f, x = W * 0.07f, y = H * 0.22f, bw = u * 11, bh = u * 0.9f;
+        float[][] seg = {{0, .38f}, {.38f, .44f}, {.44f, .56f}, {.56f, .62f}, {.62f, 1}};
+        int[] col = {Color.rgb(30, 181, 58), Color.rgb(252, 209, 22), Color.rgb(17, 17, 17), Color.rgb(252, 209, 22), Color.rgb(0, 163, 221)};
+        Paint fl = new Paint(Paint.ANTI_ALIAS_FLAG);
+        for (int i = 0; i < 5; i++) { fl.setColor(col[i]); g.drawRect(x + bw * seg[i][0], y - bh, x + bw * seg[i][1], y, fl); }
+        Paint p1 = new Paint(Paint.ANTI_ALIAS_FLAG); p1.setColor(Color.WHITE); p1.setShadowLayer(u * 1.4f, 0, u * 0.3f, Color.argb(110, 0, 0, 0));
+        p1.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD)); p1.setTextSize(u * 2.7f); p1.setLetterSpacing(0.28f);
+        g.drawText("MJUE JIRANI YAKO · LINDA TAIFA LAKO", x + bw + u * 2.4f, y + u * 0.45f, p1);
+        p1.setLetterSpacing(0); p1.setTextSize(u * 6.6f);
+        java.util.Calendar d = java.util.Calendar.getInstance();
+        String[] dd = {"Jumapili", "Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi"};
+        String[] mm = {"Januari", "Februari", "Machi", "Aprili", "Mei", "Juni", "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba"};
+        g.drawText(dd[d.get(java.util.Calendar.DAY_OF_WEEK) - 1] + ", " + d.get(java.util.Calendar.DAY_OF_MONTH) + " " + mm[d.get(java.util.Calendar.MONTH)] + " " + d.get(java.util.Calendar.YEAR), x, y + u * 12, p1);
         return out;
     }
 }

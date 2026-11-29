@@ -31,6 +31,10 @@
       {
         "from": "build/MjueJiraniYako.scr",
         "to": "Mjue Jirani Yako.scr"
+      },
+      {
+        "from": "build/kuwall.exe",
+        "to": "kuwall.exe"
       }
     ],
     "win": {
