@@ -57,9 +57,9 @@ public class WallpaperWorker extends Worker {
         int sw = Math.round(W / k), sh = Math.round(H / k), sx = (src.getWidth() - sw) / 2, sy = (src.getHeight() - sh) / 2;
         g.drawBitmap(src, new Rect(sx, sy, sx + sw, sy + sh), new Rect(0, 0, W, H), new Paint(Paint.FILTER_BITMAP_FLAG));
         // kivuli laini juu, mstari wa chapa na tarehe (saa hai iko kwenye wallpaper inayosonga)
-        Paint sh = new Paint();
-        sh.setShader(new android.graphics.LinearGradient(0, 0, 0, H * 0.6f, Color.argb(118, 4, 14, 24), Color.argb(0, 4, 14, 24), android.graphics.Shader.TileMode.CLAMP));
-        g.drawRect(0, 0, W, H, sh);
+        Paint scrim = new Paint();
+        scrim.setShader(new android.graphics.LinearGradient(0, 0, 0, H * 0.6f, Color.argb(118, 4, 14, 24), Color.argb(0, 4, 14, 24), android.graphics.Shader.TileMode.CLAMP));
+        g.drawRect(0, 0, W, H, scrim);
         float u = W / 100f, x = W * 0.07f, y = H * 0.22f, bw = u * 11, bh = u * 0.9f;
         float[][] seg = {{0, .38f}, {.38f, .44f}, {.44f, .56f}, {.56f, .62f}, {.62f, 1}};
         int[] col = {Color.rgb(30, 181, 58), Color.rgb(252, 209, 22), Color.rgb(17, 17, 17), Color.rgb(252, 209, 22), Color.rgb(0, 163, 221)};
