@@ -1,6 +1,6 @@
 # Jenga APK ya Android na installer ya Windows kwenye GitHub Actions.
 # Push kwenye GitHub, kisha fungua tab ya "Actions" upakue faili kutoka "Artifacts".
-name: Jenga Kalenda ya Uhamiaji
+name: Jenga Kalenda ya Mjue Jirani Yako
 on:
   push:
   workflow_dispatch:
@@ -56,7 +56,7 @@ jobs:
       - name: Panga faili
         run: |
           mkdir -p files
-          cp out/KalendaUhamiaji-Android/*.apk files/KalendaUhamiaji-1.3.0.apk
+          cp out/KalendaUhamiaji-Android/*.apk files/MjueJiraniYako-1.4.0.apk
           cp out/KalendaUhamiaji-Windows/*.exe files/ || true
           ls -la files
       - name: Release ya GitHub
@@ -64,15 +64,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          TAG=kalenda-uhamiaji-v1.3.0
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "${{ github.sha }}" --title "Kalenda ya Uhamiaji 1.3.0" --notes "APK ya Android na installer ya Windows. Toleo 1.3: vitufe vya Weka kama Screen Saver na Weka kama Wallpaper (Windows na Android), arifa nzuri ndani ya app kwa kila kitendo. Toleo 1.2: jina la mwenye kifaa kwenye salamu, picha halisi za mbuga za Tanzania zenye mahali (Serengeti, Mikumi, Tarangire, Ngorongoro, Ruaha, Nyerere, Manyara, Kilimanjaro) na michoro hai ya kijani, picha hubadilika kila dakika 30, wallpaper ya kompyuta na simu, alarm zenye kuahirisha +5/+10/+15 na kukumbushwa mapema. Simu: pakua KalendaUhamiaji-1.3.0.apk na uruhusu 'Install unknown apps'."
+          TAG=mjue-jirani-kalenda-v1.4.0
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "${{ github.sha }}" --title "Kalenda ya Mjue Jirani Yako 1.4.0" --notes "APK ya Android na installer ya Windows. Toleo 1.4: jina na nembo mpya ya Mjue Jirani Yako (3D), utangulizi wa nembo unapofungua app. Matoleo ya zamani yanasasishwa bila kupoteza kazi na alarm. Simu: pakua MjueJiraniYako-1.4.0.apk na uruhusu Install unknown apps."
           gh release upload "$TAG" files/* --clobber
       - name: Hifadhi APK kwenye tawi la kalenda-apk
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir apk && cd apk && git init -q -b kalenda-apk
-          cp ../files/KalendaUhamiaji-1.3.0.apk .
+          cp ../files/MjueJiraniYako-1.4.0.apk .
           git -c user.name=github-actions -c user.email=actions@github.com add . 
           git -c user.name=github-actions -c user.email=actions@github.com commit -q -m "APK ${{ github.sha }}"
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" kalenda-apk

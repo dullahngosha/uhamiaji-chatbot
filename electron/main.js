@@ -1,4 +1,4 @@
-// Kalenda ya Uhamiaji: Electron main process (Windows desktop + screen saver)
+// Kalenda ya Mjue Jirani Yako: Electron main process (Windows desktop + screen saver)
 const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, screen, nativeImage, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -19,6 +19,8 @@ if (MODE === 'preview') { app.quit(); process.exit(0); }
 const SNAP_DIR = path.join(app.getPath('appData'), 'KalendaUhamiaji');
 const SNAP = path.join(SNAP_DIR, 'snapshot.json');
 if (MODE === 'saver') app.setPath('userData', path.join(app.getPath('appData'), 'KalendaUhamiaji-saver'));
+// Data za matoleo ya zamani (jina la zamani la app) zinaendelea kutumika ili kazi na alarm zisipotee
+else { const OLD = path.join(app.getPath('appData'), 'Kalenda ya Uhamiaji'); if (fs.existsSync(OLD)) app.setPath('userData', OLD); }
 
 const ICON = path.join(__dirname, 'icon.png');
 const INDEX = path.join(__dirname, '..', 'www', 'index.html');
@@ -50,7 +52,7 @@ function startSaver() {
 function createWindow(show = true) {
   win = new BrowserWindow({
     width: 1360, height: 860, minWidth: 380, minHeight: 600, show: false,
-    title: 'Kalenda ya Uhamiaji', backgroundColor: '#060C24', icon: ICON, autoHideMenuBar: true,
+    title: 'Kalenda ya Mjue Jirani Yako', backgroundColor: '#060C24', icon: ICON, autoHideMenuBar: true,
     webPreferences: baseWebPrefs()
   });
   win.removeMenu();
@@ -62,7 +64,7 @@ function createWindow(show = true) {
   win.on('close', e => {
     if (quitting || MODE === 'config') return;
     e.preventDefault(); win.hide();
-    if (!app.__toldTray && tray) { app.__toldTray = true; tray.displayBalloon && tray.displayBalloon({ title: 'Kalenda ya Uhamiaji', content: 'Inaendelea kufanya kazi hapa ili alarm na vikumbusho vilie. Bonyeza ikoni kuifungua.', iconType: 'info' }); }
+    if (!app.__toldTray && tray) { app.__toldTray = true; tray.displayBalloon && tray.displayBalloon({ title: 'Kalenda ya Mjue Jirani Yako', content: 'Inaendelea kufanya kazi hapa ili alarm na vikumbusho vilie. Bonyeza ikoni kuifungua.', iconType: 'info' }); }
   });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
@@ -70,7 +72,7 @@ function createWindow(show = true) {
 function createTray() {
   const img = nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 });
   tray = new Tray(img);
-  tray.setToolTip('Kalenda ya Uhamiaji');
+  tray.setToolTip('Kalenda ya Mjue Jirani Yako');
   const show = () => { win.show(); win.focus(); };
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Fungua Kalenda', click: show },
@@ -117,8 +119,9 @@ ipcMain.on('ku:focus', (e, alarm) => {
 ipcMain.on('ku:autostart', (e, on) => {
   if (!app.isPackaged || process.platform !== 'win32') return;
   const key = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
-  const args = on ? ['add', key, '/v', 'KalendaUhamiaji', '/t', 'REG_SZ', '/d', `"${process.execPath}" --hidden`, '/f'] : ['delete', key, '/v', 'KalendaUhamiaji', '/f'];
+  const args = on ? ['add', key, '/v', 'MjueJiraniYako', '/t', 'REG_SZ', '/d', `"${process.execPath}" --hidden`, '/f'] : ['delete', key, '/v', 'MjueJiraniYako', '/f'];
   spawn('reg.exe', args, { stdio: 'ignore', windowsHide: true });
+  spawn('reg.exe', ['delete', key, '/v', 'KalendaUhamiaji', '/f'], { stdio: 'ignore', windowsHide: true }); // jina la zamani
 });
 ipcMain.on('ku:userName', e => {
   try {
@@ -141,7 +144,7 @@ ipcMain.handle('ku:setWallpaper', async (e, dataUrl) => {
   });
 });
 /* ---------- Screen saver ya Windows: weka moja kwa moja ---------- */
-const SCR = () => path.join(path.dirname(process.execPath), 'KalendaUhamiaji.scr');
+const SCR = () => path.join(path.dirname(process.execPath), 'Mjue Jirani Yako.scr');
 function runPs(ps, env) {
   return new Promise(res => {
     let out = '';

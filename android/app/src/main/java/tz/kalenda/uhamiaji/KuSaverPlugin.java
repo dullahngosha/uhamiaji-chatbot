@@ -37,7 +37,7 @@ public class KuSaverPlugin extends Plugin {
         call.resolve();
     }
 
-    /** Je, Kalenda ya Uhamiaji ndiyo screen saver iliyochaguliwa? */
+    /** Je, Kalenda ya Mjue Jirani Yako ndiyo screen saver iliyochaguliwa? */
     @PluginMethod
     public void dreamStatus(PluginCall call) {
         com.getcapacitor.JSObject r = new com.getcapacitor.JSObject();

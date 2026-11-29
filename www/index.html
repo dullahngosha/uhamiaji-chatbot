@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b4fd8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: file: capacitor: https:; img-src * data: blob: file:; style-src 'self' 'unsafe-inline'; script-src 'self' file: capacitor:">
-<title>Kalenda ya Uhamiaji</title>
+<title>Kalenda ya Mjue Jirani Yako</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -21,14 +21,14 @@
 
 <div id="app">
   <aside class="rail">
-    <div class="brand" title="Kalenda ya Uhamiaji">
-      <img class="brand-logo" id="brandLogo" src="img/uhamiaji-logo.png" alt="Idara ya Uhamiaji">
+    <div class="brand" title="Kalenda ya Mjue Jirani Yako">
+      <img class="brand-logo logo3d" id="brandLogo" src="img/mjue-jirani-logo.png" alt="Mjue Jirani Yako">
     </div>
     <nav>
       <button class="nav on" data-view="home" title="Nyumbani"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><b>Nyumbani</b></button>
       <button class="nav" data-view="cal" title="Kalenda"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14.5" r=".6"/><circle cx="12" cy="14.5" r=".6"/><circle cx="15.5" cy="14.5" r=".6"/></svg><b>Kalenda</b></button>
       <button class="nav" data-view="tasks" title="Kazi na Alarm"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17"/></svg><b>Kazi</b></button>
-      <button class="nav" data-view="learn" title="Elimu ya Uhamiaji"><svg viewBox="0 0 24 24"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11"/><path d="M21.5 9v5"/></svg><b>Elimu</b></button>
+      <button class="nav" data-view="learn" title="Elimu na tips"><svg viewBox="0 0 24 24"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3V11"/><path d="M21.5 9v5"/></svg><b>Elimu</b></button>
       <button class="nav" id="openChat" title="Uliza Mr. HamaHama (chatbot)"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/></svg><b>Uliza</b></button>
       <button class="nav" data-view="settings" title="Mipangilio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.1a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.3z"/></svg><b>Mipangilio</b></button>
     </nav>
@@ -40,7 +40,7 @@
     <section class="view on" id="v-home">
       <div class="home-grid">
         <div class="hero">
-          <div class="org"><span class="flagline"></span>IDARA YA UHAMIAJI · TANZANIA</div>
+          <div class="org"><div class="stage3d"><img class="org-logo logo3d" id="heroLogo" src="img/mjue-jirani-logo.png" alt="Mjue Jirani Yako"></div></div>
           <div class="greet" id="hGreet">Habari</div>
           <div class="clock"><span id="hTime">--:--</span><small id="hSec"></small><em id="hAmPm"></em></div>
           <div class="date" id="hDate"></div>
@@ -113,7 +113,7 @@
           <div class="flagbar"></div>
         </div>
         <div class="jirani-grid" id="jiraniGrid"></div>
-        <div class="learn-h"><h2>Tips za Uhamiaji</h2><input id="tipSearch" placeholder="Tafuta tip... (mf. pasipoti, viza)"></div>
+        <div class="learn-h"><h2>Tips na elimu</h2><input id="tipSearch" placeholder="Tafuta tip... (mf. pasipoti, viza)"></div>
         <div class="tip-grid" id="tipGrid"></div>
         <div class="card quiz" id="quiz"></div>
         <p class="note">Maudhui haya ni elimu ya jumla. Kwa ada, muda na masharti ya sasa, tembelea www.immigration.go.tz.</p>
@@ -154,7 +154,7 @@
         </div>
         <div class="card">
           <h3>Picha za mandhari</h3>
-          <p class="hint">Instagram haitoi njia ya bure ya kuchukua picha moja kwa moja. Pakua picha nzuri kutoka Instagram ya Uhamiaji, kisha ziweke hapa kwa njia moja kati ya hizi.</p>
+          <p class="hint">Instagram haitoi njia ya bure ya kuchukua picha moja kwa moja. Pakua picha nzuri kutoka Instagram ya Mjue Jirani Yako, kisha ziweke hapa kwa njia moja kati ya hizi.</p>
           <div class="seg" id="photoSrc">
             <button data-v="builtin">Picha za msingi</button>
             <button data-v="folder" class="desk-only">Folda ya picha</button>
@@ -195,7 +195,7 @@
         </div>
         <div class="card">
           <h3>Nembo yangu</h3>
-          <p class="hint">Ukiwa na faili halisi la nembo ya Uhamiaji, liweke hapa. Litaonekana juu kwenye skrini nzima.</p>
+          <p class="hint">Ukitaka nembo nyingine badala ya Mjue Jirani Yako, iweke hapa. Litaonekana juu kwenye skrini nzima.</p>
           <label class="btn">Chagua nembo<input type="file" id="logoFile" accept="image/*" hidden></label>
           <button class="btn ghost" id="logoClear">Ondoa</button>
           <img id="logoPrev" class="logo-prev" alt="">
@@ -206,17 +206,18 @@
           <button class="btn" id="exportData">Pakua nakala (backup)</button>
           <label class="btn ghost">Rudisha kutoka nakala<input type="file" id="importData" accept=".json" hidden></label>
         </div>
-        <p class="note">Kalenda ya Uhamiaji · Uhamiaji, Usalama na Maendeleo · www.immigration.go.tz</p>
+        <p class="note">Kalenda ya Mjue Jirani Yako · Tanzania</p>
       </div>
     </section>
   </main>
 </div>
 
 <!-- SKRINI NZIMA / SCREEN SAVER -->
+<div id="intro" aria-hidden="true"><div class="stage3d"><img class="logo3d intro-logo" src="img/mjue-jirani-logo.png" alt=""></div></div>
+
 <div id="saver" aria-hidden="true">
   <div class="sv-top">
-    <img id="svLogo" src="img/uhamiaji-logo.png" alt="">
-    <div class="sv-org"><b>IDARA YA UHAMIAJI</b><span>TANZANIA</span></div>
+    <div class="stage3d"><img id="svLogo" class="logo3d" src="img/mjue-jirani-logo.png" alt=""></div>
   </div>
   <div class="sv-main">
     <div class="sv-greet" id="svGreet"></div>
@@ -228,7 +229,7 @@
   <div class="loc-badge sv" id="svLoc"></div>
   <div class="sv-foot">
     <div class="sv-flag"></div>
-    <div class="sv-foot-row"><span>www.immigration.go.tz</span><span id="svCap"></span><span>UHAMIAJI · USALAMA · MAENDELEO</span></div>
+    <div class="sv-foot-row"><span>Kalenda ya Mjue Jirani Yako</span><span id="svCap"></span><span>Tanzania</span></div>
   </div>
 </div>
 
@@ -262,8 +263,8 @@
 
 <div id="nameDlg" class="modal" hidden>
   <form class="sheet name-sheet" id="nameForm" autocomplete="off">
-    <img class="wave" src="img/uhamiaji-logo.png" alt="">
-    <h3>Karibu kwenye Kalenda ya Uhamiaji</h3>
+    <img class="wave logo3d pop" src="img/mjue-jirani-logo.png" alt="Mjue Jirani Yako">
+    <h3>Karibu kwenye Kalenda ya Mjue Jirani Yako</h3>
     <p class="hint">Tukuite nani? Jina lako litaonekana kwenye salamu, mf. <b>"Habari za asubuhi, Amina"</b></p>
     <label>Jina lako<input id="nameIn" maxlength="40" placeholder="mf. Amina Juma"></label>
     <div class="actions"><span></span><button type="button" class="btn ghost" id="nameSkip">Baadaye</button><button class="btn gold" type="submit">Endelea</button></div>
@@ -276,6 +277,7 @@
 <script src="js/scenes.js"></script>
 <script src="js/parks.js"></script>
 <script src="js/app.js"></script>
+<script src="js/logo3d.js"></script>
 <!-- Mr. HamaHama: chatbot ya repo dullahngosha/uhamiaji-chatbot (inafanya kazi bila intaneti) -->
 <script src="hamahama/knowledge.js"></script>
 <script src="hamahama/embed.js" data-kb="https://dullahngosha.github.io/uhamiaji-chatbot/data/knowledge.json"></script>

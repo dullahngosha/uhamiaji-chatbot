@@ -1,4 +1,4 @@
-/* Kalenda ya Uhamiaji: mantiki kuu ya app (web, Windows/Electron, Android/Capacitor). */
+/* Kalenda ya Mjue Jirani Yako: mantiki kuu ya app (web, Windows/Electron, Android/Capacitor). */
 (function () {
   'use strict';
   const D = window.KU_DATA;
@@ -99,7 +99,7 @@
   const dayOfYear = d => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
 
   /* ---------- Matukio (kazi, vikumbusho, alarm) ---------- */
-  const ICON = { kazi: '✔️', kikumbusho: '🔔', alarm: '⏰' };
+  const ICON = { kazi: '✔️', kikumbusho: '🔔', alarm: '⏰' }, ICS = { kazi: 'check', kikumbusho: 'bell', alarm: 'clock' };
   const TYPE_NAME = { kazi: 'Kazi', kikumbusho: 'Kikumbusho', alarm: 'Alarm' };
   const REP_NAME = { none: '', daily: 'Kila siku', weekdays: 'Jtt hadi Ijm', weekly: 'Kila wiki', monthly: 'Kila mwezi' };
 
@@ -186,7 +186,7 @@
   function preNotify(it, mins) {
     const msg = `Baada ya dakika ${mins}: ${it.title}`;
     if (desk && desk.isSaver) return;
-    if (!cap && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('🔔 Kumbusho la mapema', { body: msg }); } catch (e) {} }
+    if (!cap && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('Kumbusho la mapema', { body: msg }); } catch (e) {} }
     chime(); toast(it.title, { type: 'alarm', title: `Baada ya dakika ${mins}`, icon: '🔔', ms: 8000 });
   }
 
@@ -215,12 +215,12 @@
       S.items.forEach(it => {
         if (!it.time || !it.date || it.enabled === false || (it.type === 'kazi' && it.repeat === 'none' && it.done)) return;
         const [hour, minute] = it.time.split(':').map(Number);
-        const base = { title: ICON[it.type] + ' ' + it.title, body: it.note || TYPE_NAME[it.type], channelId: it.type === 'alarm' ? 'ku-alarm' : 'ku-reminder', extra: { id: it.id } };
+        const base = { title: it.title, body: it.note || TYPE_NAME[it.type], channelId: it.type === 'alarm' ? 'ku-alarm' : 'ku-reminder', extra: { id: it.id } };
         const s = parseYmd(it.date);
         const push = schedule => list.push(Object.assign({ id: n++, schedule: Object.assign({ allowWhileIdle: true }, schedule) }, base));
         const pre = +it.pre || 0;
         if (pre) {
-          const pb = { title: '🔔 Baada ya dakika ' + pre, body: it.title, channelId: 'ku-reminder', extra: { id: it.id, pre: 1 } };
+          const pb = { title: 'Baada ya dakika ' + pre, body: it.title, channelId: 'ku-reminder', extra: { id: it.id, pre: 1 } };
           const pp = schedule => list.push(Object.assign({ id: n++, schedule: Object.assign({ allowWhileIdle: true }, schedule) }, pb));
           let mm = hour * 60 + minute - pre, back = 0; if (mm < 0) { mm += 1440; back = 1; }
           const ph = Math.floor(mm / 60), pm = mm % 60;
@@ -296,7 +296,7 @@
   }
   function setBadge(p) {
     const loc = p.title ? `<b>${esc(p.title)}</b>${p.area ? `<span>${esc(p.area)}</span>` : ''}` : '';
-    const credit = p.by ? `Picha: ${esc(p.by)} · ${esc(p.src || '')}` : (p.art ? 'Mchoro hai · Kalenda ya Uhamiaji' : '');
+    const credit = p.by ? `Picha: ${esc(p.by)} · ${esc(p.src || '')}` : (p.art ? 'Mchoro hai · Kalenda ya Mjue Jirani Yako' : '');
     ['#photoLoc', '#svLoc'].forEach(sel => { const el = $(sel); if (!el) return; el.classList.remove('in'); void el.offsetWidth; el.innerHTML = loc ? `<div class="pin">${loc}</div><small>${credit}</small>` : ''; if (loc) el.classList.add('in'); });
     $('#photoCap').textContent = ''; $('#svCap').textContent = p.title ? p.title : '';
   }
@@ -357,7 +357,7 @@
     if (now.getMinutes() !== lastMinute) {
       lastMinute = now.getMinutes();
       const g = greeting(now.getHours()), ds = fmtDate(now);
-      const nm = ownerName(); $('#hGreet').textContent = g + (nm ? ', ' + nm : '') + '!'; $('#svGreet').textContent = g + (nm ? ', ' + nm : '');
+      const nm = ownerName(); $('#hGreet').textContent = g + (nm ? ', ' + nm : ''); $('#svGreet').textContent = g + (nm ? ', ' + nm : '');
       $('#hDate').textContent = ds; $('#svDate').textContent = ds;
       const h = holOf(now); $('#hHol').textContent = h ? '🇹🇿 ' + h : '';
       if (now.getHours() === 0 && now.getMinutes() === 0) render();
@@ -374,7 +374,7 @@
     const right = it.type === 'kazi' ? `<span class="chk" data-act="done">${done ? '✓' : ''}</span>` : `<span class="tog ${it.enabled === false ? '' : 'on'}" data-act="tog"></span>`;
     return `<li class="it ${done ? 'done' : ''} pri${it.pri || 0}" data-id="${it.id}" data-ds="${ds}">
       <span class="tm">${it.time ? esc(fmtHM(it.time)) : '—'}</span>
-      <span class="ty ${it.type}">${ICON[it.type]}</span>
+      <span class="ty ${it.type}">${svg(ICS[it.type])}</span>
       <span class="tx"><b>${esc(it.title)}</b>${meta ? `<span>${esc(meta)}</span>` : ''}</span>${right}</li>`;
   }
   function renderHome() {
@@ -521,7 +521,7 @@
     const el = $('#quiz');
     if (qz.i >= D.quiz.length) {
       const pct = Math.round(qz.score / D.quiz.length * 100);
-      el.innerHTML = `<h3>Umemaliza</h3><p class="q">Alama zako: ${qz.score}/${D.quiz.length} (${pct}%)</p><p class="hint">${pct >= 80 ? 'Vizuri sana. Unaijua elimu ya uhamiaji.' : 'Soma tips hapo juu kisha jaribu tena.'}</p><br><button class="btn gold" id="qzAgain">Jaribu tena</button>`;
+      el.innerHTML = `<h3>Umemaliza</h3><p class="q">Alama zako: ${qz.score}/${D.quiz.length} (${pct}%)</p><p class="hint">${pct >= 80 ? 'Vizuri sana. Unaijua elimu hii vizuri.' : 'Soma tips hapo juu kisha jaribu tena.'}</p><br><button class="btn gold" id="qzAgain">Jaribu tena</button>`;
       $('#qzAgain').onclick = () => { qz = { i: 0, score: 0, answered: false }; renderQuiz(); };
       return;
     }
@@ -543,7 +543,7 @@
     S.items.forEach(it => { if (it.type === 'kazi' && !it.time) return; const n = nextOccurrence(it, now); if (n && (!best || n < best.n)) best = { n, it }; });
     if (best && best.n - now < 36 * 3600e3) {
       const d = new Date(best.n), when = ymd(d) === ymd(now) ? 'Leo' : 'Kesho';
-      $('#svNext').innerHTML = `<i>${when} ${esc(fmtHM(best.it.time))}</i> ${ICON[best.it.type]} ${esc(best.it.title)}`;
+      $('#svNext').innerHTML = `<i>${when} ${esc(fmtHM(best.it.time))}</i> ${esc(best.it.title)}`;
     } else $('#svNext').innerHTML = '';
   }
   function saverCard() {
@@ -604,7 +604,7 @@
     $$('#soundSel button').forEach(b => b.classList.toggle('on', b.dataset.v === st.sound));
     $('#urlList').value = (st.urls || []).join('\n');
     $('#folderInfo').textContent = st.folder ? st.folder : 'Hakuna folda iliyochaguliwa';
-    $('#logoPrev').src = st.logo || ''; $('#svLogo').src = st.logo || 'img/uhamiaji-logo.png'; $('#brandLogo').src = st.logo || 'img/uhamiaji-logo.png';
+    $('#logoPrev').src = st.logo || ''; $('#svLogo').src = st.logo || 'img/mjue-jirani-logo.png'; $('#brandLogo').src = st.logo || 'img/mjue-jirani-logo.png';
     idb.all().then(all => { $('#thumbs').innerHTML = all.slice(0, 40).map(p => `<div style="background-image:url(${URL.createObjectURL(p.blob)})"></div>`).join(''); });
   }
   $('#photoSrc').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.photoSrc = b.dataset.v; save(); renderSettings(); loadPhotos(); toast(b.textContent, { type: 'info', title: 'Chanzo cha picha', icon: '🖼' }); };
@@ -646,19 +646,19 @@
       const r = await desk.setScreensaver({ timeoutSec: (+S.settings.svWait || 5) * 60 }).catch(() => ({ ok: false }));
       b.disabled = false;
       if (r.ok) { toast(`Itajiwasha baada ya ${SV_LABEL(+S.settings.svWait || 5)} bila kutumia kompyuta.`, { title: 'Screen saver imewekwa', icon: '🖥', action: { label: 'Jaribu', fn: () => setTimeout(enterSaver, 80) } }); }
-      else toast(r.reason === 'missing' ? 'Sakinisha app kwa installer ili screen saver ipatikane.' : 'Fungua mipangilio ya Windows na uchague KalendaUhamiaji.', { type: 'err', title: 'Screen saver haikuwekwa', action: { label: 'Fungua mipangilio', fn: () => desk.openScreensaverSettings() } });
+      else toast(r.reason === 'missing' ? 'Sakinisha app kwa installer ili screen saver ipatikane.' : 'Fungua mipangilio ya Windows na uchague Mjue Jirani Yako.', { type: 'err', title: 'Screen saver haikuwekwa', action: { label: 'Fungua mipangilio', fn: () => desk.openScreensaverSettings() } });
       return refreshSaverStatus();
     }
     const P = cap?.Plugins.KuSaver;
     if (P) {
       dreamPending = true;
-      toast('Kwenye Settings gusa Current screen saver, chagua Kalenda ya Uhamiaji, kisha rudi hapa.', { type: 'info', title: 'Chagua Kalenda ya Uhamiaji', icon: '👆', ms: 7000 });
+      toast('Kwenye Settings gusa Current screen saver, chagua Kalenda ya Mjue Jirani Yako, kisha rudi hapa.', { type: 'info', title: 'Chagua Kalenda ya Mjue Jirani Yako', icon: '👆', ms: 7000 });
       setTimeout(() => P.openDreamSettings().catch(() => toast('Fungua Settings > Display > Screen saver.', { type: 'warn', title: 'Fungua mwenyewe' })), 900);
       return;
     }
     setTimeout(enterSaver, 80);
   };
-  if (cap && cap.Plugins.App) cap.Plugins.App.addListener('appStateChange', s => { if (s.isActive && dreamPending) { dreamPending = false; refreshSaverStatus(true).then(ok => { if (!ok) toast('Hukuchagua Kalenda ya Uhamiaji. Jaribu tena ukipenda.', { type: 'warn', title: 'Screen saver bado haijawekwa' }); }); } });
+  if (cap && cap.Plugins.App) cap.Plugins.App.addListener('appStateChange', s => { if (s.isActive && dreamPending) { dreamPending = false; refreshSaverStatus(true).then(ok => { if (!ok) toast('Hukuchagua Kalenda ya Mjue Jirani Yako. Jaribu tena ukipenda.', { type: 'warn', title: 'Screen saver bado haijawekwa' }); }); } });
   $('#svTry').onclick = () => setTimeout(enterSaver, 80);
   $('#svWait').onchange = async e => {
     S.settings.svWait = +e.target.value; save();
@@ -684,7 +684,7 @@
   $('#saveUrls').onclick = () => { S.settings.urls = $('#urlList').value.split(/\s+/).map(s => s.trim()).filter(s => /^(https?:|file:|data:)/.test(s)); save(); toast(`Viungo ${S.settings.urls.length} vya picha`, { title: 'Viungo vimehifadhiwa', icon: '🔗' }); loadPhotos(); };
   $('#pickFolder').onclick = async () => { if (!desk) return; const r = await desk.pickFolder(); if (!r) return; S.settings.folder = r.folder; S.settings.photoSrc = 'folder'; save(); renderSettings(); toast(r.folder, { title: `Picha ${r.files.length} zimepatikana`, icon: '📁' }); loadPhotos(); };
   $('#winSaver').onclick = () => desk && desk.openScreensaverSettings();
-  $('#askNotif').onclick = async () => { if (cap?.Plugins.LocalNotifications) { const r = await cap.Plugins.LocalNotifications.requestPermissions(); toast(r.display === 'granted' ? 'Alarm na vikumbusho vitalia hata app ikiwa imefungwa.' : 'Ruhusu kwenye Settings > Apps > Kalenda ya Uhamiaji > Notifications.', r.display === 'granted' ? { title: 'Taarifa zimeruhusiwa', icon: '🔔' } : { type: 'err', title: 'Taarifa hazijaruhusiwa' }); syncNative(); } };
+  $('#askNotif').onclick = async () => { if (cap?.Plugins.LocalNotifications) { const r = await cap.Plugins.LocalNotifications.requestPermissions(); toast(r.display === 'granted' ? 'Alarm na vikumbusho vitalia hata app ikiwa imefungwa.' : 'Ruhusu kwenye Settings > Apps > Mjue Jirani Yako > Notifications.', r.display === 'granted' ? { title: 'Taarifa zimeruhusiwa', icon: '🔔' } : { type: 'err', title: 'Taarifa hazijaruhusiwa' }); syncNative(); } };
 
   function shrink(file, max, type = 'image/jpeg', q = .86) {
     return new Promise(res => {
@@ -708,7 +708,7 @@
   $('#logoClear').onclick = () => { S.settings.logo = ''; save(); renderSettings(); toast('', { type: 'info', title: 'Nembo imeondolewa', icon: '🏷' }); };
   $('#exportData').onclick = () => {
     const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `kalenda-uhamiaji-${ymd(new Date())}.json`; a.click(); toast(`Kazi ${S.items.length} zimehifadhiwa kwenye faili.`, { title: 'Nakala imepakuliwa', icon: '💾' });
+    a.href = URL.createObjectURL(blob); a.download = `kalenda-mjue-jirani-${ymd(new Date())}.json`; a.click(); toast(`Kazi ${S.items.length} zimehifadhiwa kwenye faili.`, { title: 'Nakala imepakuliwa', icon: '💾' });
   };
   $('#importData').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;

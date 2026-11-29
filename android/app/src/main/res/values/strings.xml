@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Kalenda ya Uhamiaji</string>
-    <string name="title_activity_main">Kalenda ya Uhamiaji</string>
+    <string name="app_name">Mjue Jirani Yako</string>
+    <string name="title_activity_main">Kalenda ya Mjue Jirani Yako</string>
     <string name="package_name">tz.kalenda.uhamiaji</string>
     <string name="custom_url_scheme">tz.kalenda.uhamiaji</string>
 </resources>

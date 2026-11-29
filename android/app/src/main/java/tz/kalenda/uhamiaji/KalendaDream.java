@@ -13,7 +13,7 @@ import androidx.webkit.WebViewAssetLoader;
 
 /**
  * Screen saver ya Android (Daydream): simu ikiwa kwenye chaji au kwenye kituo (dock),
- * Kalenda ya Uhamiaji inaonekana kwenye skrini nzima. Inatumia anwani ile ile
+ * Kalenda ya Mjue Jirani Yako inaonekana kwenye skrini nzima. Inatumia anwani ile ile
  * (https://localhost) ya app ili kusoma kazi, alarm na mipangilio uliyoweka.
  */
 public class KalendaDream extends DreamService {

@@ -1,7 +1,7 @@
 {
   "name": "kalenda-uhamiaji",
-  "version": "1.3.0",
-  "description": "Kalenda ya Uhamiaji: saa, tarehe, picha, kazi, alarm, vikumbusho na elimu ya uhamiaji",
+  "version": "1.4.0",
+  "description": "Kalenda ya Mjue Jirani Yako: saa, tarehe, picha, kazi, alarm, vikumbusho na tips",
   "author": "Ngosha Multimedia",
   "license": "UNLICENSED",
   "main": "electron/main.js",
@@ -15,8 +15,8 @@
   },
   "build": {
     "appId": "tz.kalenda.uhamiaji",
-    "productName": "Kalenda ya Uhamiaji",
-    "executableName": "KalendaUhamiaji",
+    "productName": "Kalenda ya Mjue Jirani Yako",
+    "executableName": "MjueJiraniYako",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -29,8 +29,8 @@
     ],
     "extraFiles": [
       {
-        "from": "build/KalendaUhamiaji.scr",
-        "to": "KalendaUhamiaji.scr"
+        "from": "build/MjueJiraniYako.scr",
+        "to": "Mjue Jirani Yako.scr"
       }
     ],
     "win": {
@@ -45,12 +45,12 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Kalenda ya Uhamiaji",
+      "shortcutName": "Kalenda ya Mjue Jirani Yako",
       "include": "build/installer.nsh",
-      "artifactName": "KalendaUhamiaji-Setup-${version}.${ext}"
+      "artifactName": "MjueJiraniYako-Setup-${version}.${ext}"
     },
     "portable": {
-      "artifactName": "KalendaUhamiaji-Portable-${version}.${ext}"
+      "artifactName": "MjueJiraniYako-Portable-${version}.${ext}"
     },
     "afterPack": "build/afterPack.js",
     "electronLanguages": [

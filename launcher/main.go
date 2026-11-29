@@ -1,6 +1,6 @@
-// KalendaUhamiaji.scr: kizindua kidogo cha screen saver ya Windows.
+// "Mjue Jirani Yako.scr": kizindua kidogo cha screen saver ya Windows.
 // Windows huita: /s (anza saver), /c (mipangilio), /p <hwnd> (preview ndogo).
-// Kinaanzisha KalendaUhamiaji.exe iliyo kwenye folda hiyo hiyo na kusubiri imalize.
+// Kinaanzisha MjueJiraniYako.exe iliyo kwenye folda hiyo hiyo na kusubiri imalize.
 package main
 
 import (
@@ -16,7 +16,7 @@ func main() {
 		return
 	}
 	dir := filepath.Dir(self)
-	exe := filepath.Join(dir, "KalendaUhamiaji.exe")
+	exe := filepath.Join(dir, "MjueJiraniYako.exe")
 	mode := "/c"
 	if len(os.Args) > 1 {
 		a := strings.ToLower(os.Args[1])

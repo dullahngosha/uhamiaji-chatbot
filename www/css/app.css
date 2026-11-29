@@ -509,3 +509,29 @@ body.real-photo #bg .fx{opacity:1}
 .name-sheet .wave{width:64px;height:64px;border-radius:50%;background:#fff;padding:5px;animation:none;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .tst-ic{box-shadow:none}
 
+
+/* ===== v1.4 Mjue Jirani Yako: nembo ya 3D ===== */
+.stage3d{position:relative;display:inline-block;line-height:0;transform:perspective(900px) rotateX(5deg) rotateY(-7deg);animation:float3d 7s ease-in-out infinite;transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.stage3d.live{animation:none;transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateZ(10px)}
+.stage3d img{filter:drop-shadow(0 12px 16px rgba(6,30,40,.38)) drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.stage3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:url(../img/mjue-jirani-logo.png) center/contain no-repeat;mask:url(../img/mjue-jirani-logo.png) center/contain no-repeat;animation:shine3d 7s ease-in-out infinite;mix-blend-mode:screen}
+@keyframes float3d{0%,100%{transform:perspective(900px) rotateX(5deg) rotateY(-7deg) translateY(0)}50%{transform:perspective(900px) rotateX(-3deg) rotateY(7deg) translateY(-5px)}}
+@keyframes shine3d{0%,62%{background-position:150% 0}82%,100%{background-position:-60% 0}}
+.org{margin-bottom:4px}
+.org-logo{height:clamp(58px,7.5vw,96px);width:auto;display:block}
+.brand-logo{width:78px;height:auto;border-radius:0;background:none;padding:0;box-shadow:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3));animation:float3d 7s ease-in-out infinite}
+.sv-top img,#svLogo{height:clamp(70px,9vw,120px);width:auto;background:none;border-radius:0;padding:0;box-shadow:none}
+.name-sheet .wave{width:min(240px,70%);height:auto;border-radius:0;background:none;padding:0;box-shadow:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.25))}
+.pop{animation:pop3d .9s cubic-bezier(.2,.9,.25,1.25) both}
+#intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 40%,#16894f 0%,#0b5d55 55%,#07405f 100%);animation:introOut .55s ease 1.6s forwards}
+#intro .stage3d{animation:none;transform:none}
+.intro-logo{width:min(72vw,560px);height:auto;animation:pop3d 1.15s cubic-bezier(.2,.9,.25,1.2) both}
+#intro .stage3d::after{animation:shine3d 1.6s ease-in-out .5s both}
+@keyframes pop3d{0%{opacity:0;transform:perspective(900px) rotateX(60deg) translateY(70px) scale(.7)}60%{opacity:1}100%{opacity:1;transform:perspective(900px) rotateX(0) translateY(0) scale(1)}}
+@keyframes introOut{to{opacity:0;visibility:hidden}}
+@media (max-width:760px){.org-logo{height:64px}}
+@media (prefers-reduced-motion:reduce){.stage3d,.brand-logo,.stage3d::after,.pop,.intro-logo{animation:none!important}#intro{display:none}}
+.ty svg{width:18px;height:18px}
+.ty.kazi{color:#16a34a}.ty.kikumbusho{color:#0284c7}.ty.alarm{color:#b45309}
+.sv-card .kick{letter-spacing:.4px;font-weight:700}
+.name-sheet .wave{display:block;margin:0 auto 6px}
