@@ -21,7 +21,7 @@
   const KEY = 'ku.v1';
   const defaults = {
     items: [],
-    settings: { photoSrc: 'builtin', slideSec: 20, h24: true, showSec: true, idleMin: 2, sound: 'kengele', urls: [], folder: '', logo: '', keepAwake: true, autoStart: true }
+    settings: { name: '', wallpaper: false, photoSrc: 'builtin', slideSec: 1800, h24: true, showSec: true, idleMin: 2, sound: 'kengele', urls: [], folder: '', logo: '', keepAwake: true, autoStart: true }
   };
   let S;
   try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { S = null; }
@@ -34,6 +34,9 @@
   }
   S.settings = Object.assign({}, defaults.settings, S.settings);
   if (!S.v2) { S.v2 = 1; if (!+S.settings.idleMin) S.settings.idleMin = 2; } // toleo 1.1: screen saver ya kujiwasha
+  if (!S.v3) { S.v3 = 1; S.settings.slideSec = 1800; }                      // toleo 1.2: picha hubadilika kila dakika 30
+  if (!S.settings.name && desk && desk.userName) { try { const u = desk.userName(); if (u) S.settings.name = u; } catch (e) {} }
+  const ownerName = () => String(S.settings.name || '').trim().split(/\s+/).slice(0, 2).join(' ');
   const save = () => { if (dream) return; const j = JSON.stringify(S); localStorage.setItem(KEY, j); if (desk && !desk.isSaver) desk.saveSnapshot(j); syncNative(); };
 
   /* IndexedDB kwa picha zilizopakiwa */
@@ -145,12 +148,20 @@
     } else { chime(); toast('✔️ ' + title); }
   }
   $('#ringStop').onclick = () => { clearInterval(ringTimer); $('#ring').hidden = true; ringing = null; render(); };
-  $('#ringSnooze').onclick = () => { if (ringing) { ringing.snoozeUntil = Date.now() + 5 * 60000; save(); toast('Itakumbusha tena baada ya dakika 5'); } clearInterval(ringTimer); $('#ring').hidden = true; ringing = null; };
+  $$('#ring [data-snooze]').forEach(b => b.onclick = () => { const m = +b.dataset.snooze; if (ringing) { ringing.snoozeUntil = Date.now() + m * 60000; save(); toast(`Itakumbusha tena baada ya dakika ${m}`); } clearInterval(ringTimer); $('#ring').hidden = true; ringing = null; });
+  function preNotify(it, mins) {
+    const msg = `Baada ya dakika ${mins}: ${it.title}`;
+    if (desk && desk.isSaver) return;
+    if (!cap && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('🔔 Kumbusho la mapema', { body: msg }); } catch (e) {} }
+    chime(); toast('🔔 ' + msg);
+  }
 
   function checkDue(now) {
     S.items.forEach(it => {
       if (it.enabled === false) return;
       if (it.snoozeUntil && now >= it.snoozeUntil) return fire(it);
+      const pre = +it.pre || 0;
+      if (pre && !dream) { const n = nextOccurrence(it, new Date(now)); if (n && n - now <= pre * 60000 && it.preFor !== n) { it.preFor = n; save(); preNotify(it, Math.max(1, Math.round((n - now) / 60000))); } }
       const occ = lastOccurrence(it, new Date(now));
       if (!occ) return;
       if (it.type === 'kazi' && isDone(it, ymd(new Date(occ)))) return;
@@ -173,6 +184,18 @@
         const base = { title: ICON[it.type] + ' ' + it.title, body: it.note || TYPE_NAME[it.type], channelId: it.type === 'alarm' ? 'ku-alarm' : 'ku-reminder', extra: { id: it.id } };
         const s = parseYmd(it.date);
         const push = schedule => list.push(Object.assign({ id: n++, schedule: Object.assign({ allowWhileIdle: true }, schedule) }, base));
+        const pre = +it.pre || 0;
+        if (pre) {
+          const pb = { title: '🔔 Baada ya dakika ' + pre, body: it.title, channelId: 'ku-reminder', extra: { id: it.id, pre: 1 } };
+          const pp = schedule => list.push(Object.assign({ id: n++, schedule: Object.assign({ allowWhileIdle: true }, schedule) }, pb));
+          let mm = hour * 60 + minute - pre, back = 0; if (mm < 0) { mm += 1440; back = 1; }
+          const ph = Math.floor(mm / 60), pm = mm % 60;
+          if (!it.repeat || it.repeat === 'none') { const at = new Date(s); at.setHours(hour, minute - pre, 0, 0); if (at > new Date()) pp({ at }); }
+          else if (it.repeat === 'daily') pp({ on: { hour: ph, minute: pm } });
+          else if (it.repeat === 'weekdays') [2, 3, 4, 5, 6].forEach(w => pp({ on: { weekday: back ? (w + 5) % 7 + 1 : w, hour: ph, minute: pm } }));
+          else if (it.repeat === 'weekly') { const w = s.getDay() + 1; pp({ on: { weekday: back ? (w + 5) % 7 + 1 : w, hour: ph, minute: pm } }); }
+          else if (it.repeat === 'monthly' && !(back && s.getDate() === 1)) pp({ on: { day: s.getDate() - back, hour: ph, minute: pm } });
+        }
         if (!it.repeat || it.repeat === 'none') { const at = new Date(s); at.setHours(hour, minute, 0, 0); if (at > new Date()) push({ at }); }
         else if (it.repeat === 'daily') push({ on: { hour, minute } });
         else if (it.repeat === 'weekdays') [2, 3, 4, 5, 6].forEach(weekday => push({ on: { weekday, hour, minute } }));
@@ -196,38 +219,99 @@
     const SB = cap.Plugins.StatusBar; if (SB) { try { SB.setOverlaysWebView({ overlay: true }); SB.setStyle({ style: 'DARK' }); } catch (e) {} }
   }
 
-  /* ---------- Picha za mandhari ---------- */
-  let photos = [], pIdx = 0, slideTimer = null, useA = true, upUrls = [];
+  /* ---------- Picha za mandhari (hubadilika kwa "slot": kila dakika 30 kwa chaguo-msingi) ---------- */
+  let photos = [], slideTimer = null, useA = true, upUrls = [], shownKey = '', skip = 0;
+  function builtinList() {
+    const real = (window.KU_PARKS || []).map(p => ({ url: 'img/parks/' + p.f + '.jpg', title: p.park, area: p.area, by: p.by, src: 'Unsplash' }));
+    const art = (window.KU_SCENES || []).map(p => ({ url: p.url, title: p.park, area: p.area, art: true }));
+    const out = []; let i = 0, j = 0;
+    while (i < real.length || j < art.length) { if (i < real.length) out.push(real[i++]); if (j < art.length) out.push(art[j++]); }
+    return out;
+  }
   async function loadPhotos() {
     const st = S.settings; let list = [];
     if (st.photoSrc === 'folder' && desk && st.folder) { const r = await desk.listFolder(st.folder); list = (r.files || []).map(u => ({ url: u, title: '' })); }
     else if (st.photoSrc === 'uploads') { upUrls.forEach(u => URL.revokeObjectURL(u)); const all = await idb.all(); upUrls = all.map(p => URL.createObjectURL(p.blob)); list = upUrls.map(u => ({ url: u, title: '' })); }
     else if (st.photoSrc === 'urls') list = (st.urls || []).map(u => ({ url: u, title: '' }));
-    if (!list.length) list = window.KU_SCENES;
-    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-    photos = list; pIdx = 0; nextSlide(true);
+    if (!list.length) list = builtinList();
+    photos = list; shownKey = ''; skip = 0; nextSlide();
   }
-  function nextSlide(first) {
+  const slotMs = () => Math.max(10, +S.settings.slideSec || 1800) * 1000;
+  function nextSlide() {
     clearTimeout(slideTimer);
     if (!photos.length) return;
-    const p = photos[pIdx % photos.length], tries = nextSlide.tries || 0;
+    const ms = slotMs(), slot = Math.floor(Date.now() / ms);
+    slideTimer = setTimeout(() => { skip = 0; nextSlide(); }, ms - (Date.now() % ms) + 400);
+    const idx = (slot + skip) % photos.length, p = photos[idx], key = slot + ':' + idx + ':' + p.url.slice(-40);
+    if (key === shownKey) return;
     const img = new Image();
     img.onload = () => {
-      nextSlide.tries = 0;
+      shownKey = key;
       const show = useA ? $('#slideA') : $('#slideB'), hide = useA ? $('#slideB') : $('#slideA');
-      show.style.setProperty('--kb', (S.settings.slideSec + 6) + 's');
       show.style.backgroundImage = `url("${p.url.replace(/"/g, '%22')}")`;
       show.classList.remove('show', 'alt'); void show.offsetWidth;
-      if (pIdx % 2) show.classList.add('alt');
+      if (idx % 2) show.classList.add('alt');
       show.classList.add('show'); hide.classList.remove('show');
       useA = !useA;
-      const cap = p.title ? p.title : '';
-      $('#photoCap').textContent = cap; $('#svCap').textContent = cap;
-      pIdx++; slideTimer = setTimeout(nextSlide, S.settings.slideSec * 1000);
+      document.body.classList.toggle('real-photo', !p.art);
+      setBadge(p);
+      maybeWallpaper(p, slot + ':' + idx);
     };
-    img.onerror = () => { pIdx++; nextSlide.tries = tries + 1; if (tries < photos.length) nextSlide(); };
+    img.onerror = () => { if (skip < photos.length) { skip++; nextSlide(); } };
     img.src = p.url;
   }
+  function setBadge(p) {
+    const loc = p.title ? `<i>📍</i><b>${esc(p.title)}</b>${p.area ? `<span>${esc(p.area)}</span>` : ''}` : '';
+    const credit = p.by ? `Picha: ${esc(p.by)} · ${esc(p.src || '')}` : (p.art ? 'Mchoro hai · Kalenda ya Uhamiaji' : '');
+    ['#photoLoc', '#svLoc'].forEach(sel => { const el = $(sel); if (!el) return; el.classList.remove('in'); void el.offsetWidth; el.innerHTML = loc ? `<div class="pin">${loc}</div><small>${credit}</small>` : ''; if (loc) el.classList.add('in'); });
+    $('#photoCap').textContent = ''; $('#svCap').textContent = p.title ? p.title : '';
+  }
+
+  /* ---------- Wallpaper ya kompyuta / simu ---------- */
+  function renderWallpaper(p) {
+    return new Promise(res => {
+      const portrait = !!cap, W = portrait ? 1440 : 2560, H = portrait ? 3120 : 1440;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+          const iw = img.naturalWidth || W, ih = img.naturalHeight || H, k = Math.max(W / iw, H / ih);
+          g.drawImage(img, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
+          if (p.title) {
+            const f = Math.round(W * (portrait ? .03 : .0125)), x = Math.round(W * .03), y = Math.round(H - (portrait ? H * .2 : H * .11));
+            const t1 = '📍 ' + p.title, t2 = (p.area || '') + (p.by ? '  ·  Picha: ' + p.by : '');
+            g.font = `700 ${f}px Outfit, sans-serif`; const w1 = g.measureText(t1).width;
+            g.font = `400 ${Math.round(f * .7)}px Poppins, sans-serif`; const w2 = g.measureText(t2).width;
+            const bw = Math.max(w1, w2) + f * 1.6, bh = f * 2.9;
+            g.fillStyle = 'rgba(8,16,40,.42)'; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2;
+            g.beginPath(); if (g.roundRect) g.roundRect(x, y, bw, bh, bh / 2.4); else g.rect(x, y, bw, bh); g.fill(); g.stroke();
+            g.fillStyle = '#fff'; g.font = `700 ${f}px Outfit, sans-serif`; g.fillText(t1, x + f * .8, y + f * 1.3);
+            g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `400 ${Math.round(f * .7)}px Poppins, sans-serif`; g.fillText(t2, x + f * .8, y + f * 2.3);
+          }
+          res(c.toDataURL('image/jpeg', .9));
+        } catch (e) { res(null); }
+      };
+      img.onerror = () => res(null); img.src = p.url;
+    });
+  }
+  let wpBusy = false;
+  async function maybeWallpaper(p, key, force) {
+    if (!S.settings.wallpaper || wpBusy || dream || (desk && desk.isSaver)) return;
+    if (!force && (S.lastWp === key || cap)) return;   // Android: WallpaperWorker hubadilisha yenyewe kila dakika 30
+    const can = (desk && desk.setWallpaper) || (cap && cap.Plugins.KuSaver);
+    if (!can) return;
+    wpBusy = true;
+    try {
+      const data = await renderWallpaper(p);
+      if (!data) return;
+      if (desk) await desk.setWallpaper(data);
+      else await cap.Plugins.KuSaver.setWallpaper({ data: data.split(',')[1] });
+      S.lastWp = key; save();
+      if (force) toast('Wallpaper imewekwa ✓ ' + (p.title || ''));
+    } catch (e) { if (force) toast('Imeshindikana kuweka wallpaper'); }
+    finally { wpBusy = false; }
+  }
+  const currentPhoto = () => { if (!photos.length) return null; const slot = Math.floor(Date.now() / slotMs()), i = (slot + skip) % photos.length; return { p: photos[i], key: slot + ':' + i }; };
 
   /* ---------- Saa (tick) ---------- */
   let lastMinute = -1;
@@ -238,7 +322,7 @@
     if (now.getMinutes() !== lastMinute) {
       lastMinute = now.getMinutes();
       const g = greeting(now.getHours()), ds = fmtDate(now);
-      $('#hGreet').textContent = g + '!'; $('#svGreet').textContent = g;
+      const nm = ownerName(); $('#hGreet').textContent = g + (nm ? ', ' + nm : '') + '!'; $('#svGreet').textContent = g + (nm ? ', ' + nm : '');
       $('#hDate').textContent = ds; $('#svDate').textContent = ds;
       const h = holOf(now); $('#hHol').textContent = h ? '🇹🇿 ' + h : '';
       if (now.getHours() === 0 && now.getMinutes() === 0) render();
@@ -367,6 +451,7 @@
     $('#fTime').value = it ? it.time || '' : (type === 'kazi' ? '' : `${pad(n.getHours())}:00`);
     $('#fRepeat').value = it ? it.repeat || 'none' : (type === 'alarm' ? 'daily' : 'none');
     $('#fPri').value = it ? it.pri || 0 : 0;
+    $('#fPre').value = it ? it.pre || 0 : (type === 'kikumbusho' ? 15 : 0);
     $('#fDelete').style.visibility = it ? 'visible' : 'hidden';
     $('#modal').hidden = false; setTimeout(() => $('#fTitle').focus(), 50);
     if (!cap && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
@@ -378,7 +463,7 @@
   $('#itemForm').onsubmit = e => {
     e.preventDefault();
     const o = editing || { id: uid(), createdAt: Date.now() };
-    Object.assign(o, { type: fType, title: $('#fTitle').value.trim(), note: $('#fNote').value.trim(), date: $('#fDate').value || (fType === 'kazi' ? '' : ymd(new Date())), time: $('#fTime').value, repeat: $('#fRepeat').value, pri: +$('#fPri').value, editedAt: Date.now() });
+    Object.assign(o, { type: fType, title: $('#fTitle').value.trim(), note: $('#fNote').value.trim(), date: $('#fDate').value || (fType === 'kazi' ? '' : ymd(new Date())), time: $('#fTime').value, repeat: $('#fRepeat').value, pri: +$('#fPri').value, pre: +$('#fPre').value, editedAt: Date.now() }); delete o.preFor;
     if (!o.date && o.repeat !== 'none') o.date = ymd(new Date());
     delete o.lastFired; delete o.snoozeUntil;
     if (!editing) S.items.push(o);
@@ -463,7 +548,7 @@
   ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach(t => window.addEventListener(t, onInput, { passive: true }));
   function checkIdle(now) {
     const m = +S.settings.idleMin;
-    if (m > 0 && now - lastInput > m * 60000 && $('#modal').hidden && $('#ring').hidden) enterSaver();
+    if (m > 0 && now - lastInput > m * 60000 && $('#modal').hidden && $('#ring').hidden && $('#nameDlg').hidden) enterSaver();
   }
   $('#openSaver').onclick = () => setTimeout(enterSaver, 50);
   $('#heroSaver').onclick = () => setTimeout(enterSaver, 50);
@@ -476,7 +561,7 @@
     const st = S.settings;
     $$('#photoSrc button').forEach(b => b.classList.toggle('on', b.dataset.v === st.photoSrc));
     $$('.src-panel').forEach(p => p.classList.toggle('on', p.dataset.p === st.photoSrc));
-    $('#slideSec').value = st.slideSec; $('#h24').checked = st.h24; $('#showSec').checked = st.showSec; $('#idleMin').value = st.idleMin;
+    $('#slideSec').value = st.slideSec; $('#ownerName').value = st.name || ''; $('#wallAuto').checked = !!st.wallpaper; $('#h24').checked = st.h24; $('#showSec').checked = st.showSec; $('#idleMin').value = st.idleMin;
     $('#keepAwake').checked = st.keepAwake; $('#autoStart').checked = st.autoStart;
     $$('#soundSel button').forEach(b => b.classList.toggle('on', b.dataset.v === st.sound));
     $('#urlList').value = (st.urls || []).join('\n');
@@ -485,7 +570,15 @@
     idb.all().then(all => { $('#thumbs').innerHTML = all.slice(0, 40).map(p => `<div style="background-image:url(${URL.createObjectURL(p.blob)})"></div>`).join(''); });
   }
   $('#photoSrc').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.settings.photoSrc = b.dataset.v; save(); renderSettings(); loadPhotos(); };
-  $('#slideSec').onchange = e => { S.settings.slideSec = +e.target.value; save(); nextSlide(); };
+  $('#slideSec').onchange = e => { S.settings.slideSec = +e.target.value; save(); shownKey = ''; nextSlide(); };
+  const setName = v => { S.settings.name = String(v || '').trim().slice(0, 40); S.nameAsked = 1; save(); lastMinute = -1; tick(); };
+  $('#ownerName').onchange = e => { setName(e.target.value); toast(S.settings.name ? `Karibu, ${ownerName()}! ✓` : 'Jina limeondolewa'); };
+  const syncAutoWp = () => { const P = cap?.Plugins.KuSaver; if (!P || !P.setAutoWallpaper) return; P.setAutoWallpaper({ on: !!S.settings.wallpaper, items: (window.KU_PARKS || []).map(p => ({ f: p.f, t: p.park, a: p.area, by: p.by })) }).catch(() => {}); };
+  if (cap) setTimeout(syncAutoWp, 1500);
+  $('#wallAuto').onchange = e => { S.settings.wallpaper = e.target.checked; save(); syncAutoWp(); if (e.target.checked) { const c = currentPhoto(); if (c) maybeWallpaper(c.p, c.key, true); } };
+  $('#wallNow').onclick = () => { const c = currentPhoto(); if (!c) return; const was = S.settings.wallpaper; S.settings.wallpaper = true; maybeWallpaper(c.p, c.key, true).then(() => { S.settings.wallpaper = was; save(); }); };
+  $('#nameForm').onsubmit = e => { e.preventDefault(); setName($('#nameIn').value); $('#nameDlg').hidden = true; renderSettings(); if (S.settings.name) toast(`Karibu, ${ownerName()}! 🇹🇿`); };
+  $('#nameSkip').onclick = () => { S.nameAsked = 1; save(); $('#nameDlg').hidden = true; };
   $('#h24').onchange = e => { S.settings.h24 = e.target.checked; save(); lastMinute = -1; render(); };
   $('#showSec').onchange = e => { S.settings.showSec = e.target.checked; save(); };
   $('#idleMin').onchange = e => { S.settings.idleMin = +e.target.value; save(); };
@@ -549,6 +642,7 @@
 
   /* ---------- Kuanza ---------- */
   renderLearn(); renderQuiz(); renderSettings(); render(); tick(); loadPhotos();
+  if (!S.settings.name && !S.nameAsked && !dream && !(desk && desk.isSaver)) setTimeout(() => { $('#nameDlg').hidden = false; $('#nameIn').focus(); }, 900);
   setInterval(tick, 1000);
   initNative();
   if (desk) {
@@ -557,6 +651,6 @@
     if (desk.isSaver) { document.body.classList.add('is-saver'); enterSaver(); }
   }
   if (dream) { document.body.classList.add('is-saver', 'is-dream'); enterSaver(); }
-  if (cap && cap.Plugins.App) cap.Plugins.App.addListener('backButton', () => { if (!$('#modal').hidden) $('#modal').hidden = true; else if (document.body.classList.contains('saving')) exitSaver(); else if (view !== 'home') go('home'); else cap.Plugins.App.exitApp(); });
-  window.__ku = { S, enterSaver, exitSaver, go };
+  if (cap && cap.Plugins.App) cap.Plugins.App.addListener('backButton', () => { if (!$('#nameDlg').hidden) $('#nameDlg').hidden = true; else if (!$('#modal').hidden) $('#modal').hidden = true; else if (document.body.classList.contains('saving')) exitSaver(); else if (view !== 'home') go('home'); else cap.Plugins.App.exitApp(); });
+  window.__ku = { S, enterSaver, exitSaver, go, fire, photos: () => photos };
 })();

@@ -5,3 +5,4 @@ android/.gradle/
 android/build/
 *.log
 wine/
+www/img/parks/*.jpg

@@ -120,6 +120,26 @@ ipcMain.on('ku:autostart', (e, on) => {
   const args = on ? ['add', key, '/v', 'KalendaUhamiaji', '/t', 'REG_SZ', '/d', `"${process.execPath}" --hidden`, '/f'] : ['delete', key, '/v', 'KalendaUhamiaji', '/f'];
   spawn('reg.exe', args, { stdio: 'ignore', windowsHide: true });
 });
+ipcMain.on('ku:userName', e => {
+  try {
+    const u = require('os').userInfo().username || '';
+    e.returnValue = /^(user|admin|administrator|owner|pc|root|guest)$/i.test(u) ? '' : u.replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  } catch (err) { e.returnValue = ''; }
+});
+let wpFlip = false;
+ipcMain.handle('ku:setWallpaper', async (e, dataUrl) => {
+  if (process.platform !== 'win32' || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/jpeg;base64,')) return false;
+  fs.mkdirSync(SNAP_DIR, { recursive: true });
+  wpFlip = !wpFlip;
+  const file = path.join(SNAP_DIR, wpFlip ? 'wallpaper-a.jpg' : 'wallpaper-b.jpg');
+  fs.writeFileSync(file, Buffer.from(dataUrl.split(',')[1], 'base64'));
+  const ps = "Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class KuWp { [DllImport(\"user32.dll\", CharSet=CharSet.Unicode)] public static extern int SystemParametersInfo(int a, int b, string c, int d); }'; " +
+    "Set-ItemProperty 'HKCU:\\Control Panel\\Desktop' -Name WallpaperStyle -Value 10; Set-ItemProperty 'HKCU:\\Control Panel\\Desktop' -Name TileWallpaper -Value 0; [void][KuWp]::SystemParametersInfo(20, 0, $env:KU_WP, 3)";
+  return new Promise(res => {
+    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { env: Object.assign({}, process.env, { KU_WP: file }), windowsHide: true, stdio: 'ignore' });
+    p.on('exit', code => res(code === 0)); p.on('error', () => res(false));
+  });
+});
 ipcMain.on('ku:winSaver', () => { spawn('control.exe', ['desk.cpl,,@screensaver'], { detached: true, stdio: 'ignore' }).unref(); });
 
 /* ---------- Kuanza ---------- */

@@ -404,3 +404,55 @@ body.saving .hh-panel,body.saving .hh-launcher{display:none!important}
 }
 html .hh-panel,html .hh-panel *{font-family:Poppins,system-ui,sans-serif}
 @media (max-width:520px){.hero-act .btn.big span{display:none}}
+
+/* ---------- v1.2: Ken Burns isiyokoma, alama ya mahali, uhai juu ya picha ---------- */
+.slide.show{animation:kb 46s ease-in-out infinite alternate}
+.slide.alt.show{animation:kb2 46s ease-in-out infinite alternate}
+.loc-badge{position:fixed;right:22px;top:18px;text-align:right;z-index:3;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease}
+.loc-badge.in{opacity:1;transform:none}
+.loc-badge .pin{display:inline-flex;align-items:center;gap:8px;padding:8px 16px 8px 12px;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.38);box-shadow:0 8px 30px rgba(0,0,0,.25);color:#fff;font:600 13px Poppins}
+.loc-badge .pin i{font-style:normal;animation:pinBob 2.6s ease-in-out infinite}
+.loc-badge .pin b{font:700 14px Outfit;letter-spacing:.3px}
+.loc-badge .pin span{opacity:.8;font-weight:400;padding-left:8px;border-left:1px solid rgba(255,255,255,.35)}
+.loc-badge small{display:block;margin:6px 14px 0;font:400 10.5px Poppins;color:rgba(255,255,255,.7);text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.loc-badge.sv{right:64px;top:62px}
+.loc-badge.sv .pin{padding:10px 20px 10px 14px}.loc-badge.sv .pin b{font-size:17px}
+#saver .loc-badge.sv{position:absolute}
+body.saving #photoLoc{display:none}
+@keyframes pinBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+#bg .fx{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 2s}
+body.real-photo #bg .fx{opacity:1}
+.fx .sweep{position:absolute;top:-20%;bottom:-20%;width:38%;left:-45%;background:linear-gradient(100deg,transparent,rgba(255,240,200,.14),transparent);transform:skewX(-12deg);animation:sweep 18s ease-in-out infinite}
+@keyframes sweep{0%,55%{left:-45%}100%{left:120%}}
+.fx .mote{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:rgba(255,236,170,.75);box-shadow:0 0 10px rgba(255,220,120,.8);animation:mote 22s linear infinite}
+.fx .m1{left:12%;animation-delay:-2s}.fx .m2{left:28%;animation-delay:-9s;width:3px;height:3px}.fx .m3{left:47%;animation-delay:-14s}
+.fx .m4{left:63%;animation-delay:-5s;width:4px;height:4px}.fx .m5{left:78%;animation-delay:-18s}.fx .m6{left:90%;animation-delay:-11s;width:3px;height:3px}
+@keyframes mote{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}50%{transform:translate(30px,-50vh)}90%{opacity:.7}100%{transform:translate(-20px,-105vh);opacity:0}}
+.fx .birds{position:absolute;top:14%;left:-20%;width:min(320px,40vw);animation:fly 70s linear infinite}
+@keyframes fly{from{transform:translateX(0)}to{transform:translateX(150vw)}}
+.fx .b{transform-box:fill-box;transform-origin:center;animation:flap .7s ease-in-out infinite alternate}
+.fx .b2{animation-delay:-.2s}.fx .b3{animation-delay:-.45s}.fx .b4{animation-delay:-.1s}
+@keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+
+.name-sheet{text-align:center;max-width:440px}
+.name-sheet .wave{font-size:54px;animation:wave 1.6s ease-in-out infinite;transform-origin:70% 70%;display:inline-block}
+.name-sheet label{text-align:left}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-10deg)}45%{transform:rotate(14deg)}}
+.ring-box .actions{flex-wrap:wrap;gap:8px}
+
+@media (max-width:900px){
+  #photoLoc{display:none}
+  .loc-badge .pin{font-size:11px;padding:6px 12px 6px 10px}.loc-badge .pin b{font-size:12px}
+  .loc-badge small{font-size:9.5px}
+  .loc-badge.sv{right:auto;left:22px;top:calc(108px + var(--safe-t));text-align:left}
+  .fx .birds{top:9%}
+}
+@media (prefers-reduced-motion:reduce){.slide.show,.slide.alt.show,.fx *{animation:none!important}.fx .mote{display:none}}
+
+/* v1.2: picha za mbuga zionekane wazi na za kijani (tint nyepesi, giza chini tu kwa usomaji) */
+.slide.show{opacity:1}
+.shade{background:
+  linear-gradient(160deg,rgba(43,92,255,.10) 0%,rgba(124,58,237,.05) 50%,rgba(0,163,221,.08) 100%),
+  linear-gradient(0deg,rgba(10,16,40,.55) 0%,rgba(10,16,40,0) 42%),
+  linear-gradient(90deg,rgba(10,16,40,.38) 0%,rgba(10,16,40,0) 55%)}

@@ -15,6 +15,7 @@
 <div id="bg" aria-hidden="true">
   <div class="slide" id="slideA"></div>
   <div class="slide" id="slideB"></div>
+  <div class="fx" aria-hidden="true"><i class="sweep"></i><i class="mote m1"></i><i class="mote m2"></i><i class="mote m3"></i><i class="mote m4"></i><i class="mote m5"></i><i class="mote m6"></i><svg class="birds" viewBox="0 0 300 80"><g fill="none" stroke="rgba(20,28,40,.75)" stroke-width="2.4" stroke-linecap="round"><path class="b b1" d="M10 40 q8 -9 16 0 q8 -9 16 0"/><path class="b b2" d="M60 22 q6 -7 12 0 q6 -7 12 0"/><path class="b b3" d="M100 50 q7 -8 14 0 q7 -8 14 0"/><path class="b b4" d="M150 30 q5 -6 10 0 q5 -6 10 0"/></g></svg></div>
   <div class="shade"></div>
 </div>
 
@@ -60,6 +61,7 @@
         </div>
       </div>
       <div class="photo-cap" id="photoCap"></div>
+      <div class="loc-badge" id="photoLoc"></div>
     </section>
 
     <!-- KALENDA -->
@@ -121,6 +123,17 @@
     <section class="view" id="v-settings">
       <div class="settings">
         <div class="card">
+          <h3>Mwenye kifaa</h3>
+          <p class="hint">Jina hili linaonekana kwenye salamu ya skrini ya nyumbani na screen saver.</p>
+          <label class="row">Jina lako <input id="ownerName" maxlength="40" placeholder="mf. Amina Juma"></label>
+        </div>
+        <div class="card">
+          <h3>Wallpaper</h3>
+          <p class="hint">Weka picha ya mbuga inayoonekana sasa kama wallpaper ya kompyuta au simu, pamoja na jina la mahali ilipopigwa.</p>
+          <label class="row"><input type="checkbox" id="wallAuto"> Badilisha wallpaper yenyewe kila picha inapobadilika</label>
+          <div class="actions"><button type="button" class="btn gold" id="wallNow">Weka wallpaper sasa</button></div>
+        </div>
+        <div class="card">
           <h3>Picha za mandhari</h3>
           <p class="hint">Instagram haitoi njia ya bure ya kuchukua picha moja kwa moja. Pakua picha nzuri kutoka Instagram ya Uhamiaji, kisha ziweke hapa kwa njia moja kati ya hizi.</p>
           <div class="seg" id="photoSrc">
@@ -141,7 +154,7 @@
             <textarea id="urlList" rows="4" placeholder="Bandika kiungo kimoja cha picha kwa kila mstari (https://...jpg)"></textarea>
             <button class="btn" id="saveUrls">Hifadhi viungo</button>
           </div>
-          <label class="row">Badilisha picha kila <select id="slideSec"><option value="10">sekunde 10</option><option value="20">sekunde 20</option><option value="30">sekunde 30</option><option value="60">dakika 1</option><option value="300">dakika 5</option></select></label>
+          <label class="row">Badilisha picha kila <select id="slideSec"><option value="30">sekunde 30</option><option value="60">dakika 1</option><option value="300">dakika 5</option><option value="900">dakika 15</option><option value="1800">dakika 30</option><option value="3600">saa 1</option></select></label>
         </div>
         <div class="card">
           <h3>Saa na Screen saver</h3>
@@ -197,6 +210,7 @@
     <div class="sv-next" id="svNext"></div>
   </div>
   <div class="sv-card" id="svCard"></div>
+  <div class="loc-badge sv" id="svLoc"></div>
   <div class="sv-foot">
     <div class="sv-flag"></div>
     <div class="sv-foot-row"><span>www.immigration.go.tz</span><span id="svCap"></span><span>UHAMIAJI · USALAMA · MAENDELEO</span></div>
@@ -215,6 +229,7 @@
       <label>Kurudia<select id="fRepeat"><option value="none">Mara moja</option><option value="daily">Kila siku</option><option value="weekdays">Jumatatu hadi Ijumaa</option><option value="weekly">Kila wiki</option><option value="monthly">Kila mwezi</option></select></label>
       <label class="pri-l">Umuhimu<select id="fPri"><option value="0">Kawaida</option><option value="1">Muhimu</option><option value="2">Muhimu sana</option></select></label>
     </div>
+    <label>Nikumbushe mapema<select id="fPre"><option value="0">Hapana, kwa wakati tu</option><option value="5">Dakika 5 kabla</option><option value="15">Dakika 15 kabla</option><option value="30">Dakika 30 kabla</option><option value="60">Saa 1 kabla</option><option value="1440">Siku 1 kabla</option></select></label>
     <div class="actions"><button type="button" class="btn danger" id="fDelete">Futa</button><span></span><button type="button" class="btn ghost" id="fCancel">Ghairi</button><button class="btn gold" type="submit">Hifadhi</button></div>
   </form>
 </div>
@@ -226,14 +241,25 @@
     <div class="ring-time" id="ringTime"></div>
     <h2 id="ringTitle"></h2>
     <p id="ringNote"></p>
-    <div class="actions center"><button class="btn ghost" id="ringSnooze">Ahirisha dakika 5</button><button class="btn gold" id="ringStop">Sawa, zima</button></div>
+    <div class="actions center"><button class="btn ghost" data-snooze="5">+5 dk</button><button class="btn ghost" data-snooze="10">+10 dk</button><button class="btn ghost" data-snooze="15">+15 dk</button><button class="btn gold" id="ringStop">Sawa, zima</button></div>
   </div>
+</div>
+
+<div id="nameDlg" class="modal" hidden>
+  <form class="sheet name-sheet" id="nameForm" autocomplete="off">
+    <div class="wave">👋</div>
+    <h3>Karibu kwenye Kalenda ya Uhamiaji!</h3>
+    <p class="hint">Tukuite nani? Jina lako litaonekana kwenye salamu, mf. <b>"Habari za asubuhi, Amina!"</b></p>
+    <label>Jina lako<input id="nameIn" maxlength="40" placeholder="mf. Amina Juma"></label>
+    <div class="actions"><span></span><button type="button" class="btn ghost" id="nameSkip">Baadaye</button><button class="btn gold" type="submit">Endelea</button></div>
+  </form>
 </div>
 
 <div id="toast"></div>
 
 <script src="js/data.js"></script>
 <script src="js/scenes.js"></script>
+<script src="js/parks.js"></script>
 <script src="js/app.js"></script>
 <!-- Mr. HamaHama: chatbot ya repo dullahngosha/uhamiaji-chatbot (inafanya kazi bila intaneti) -->
 <script src="hamahama/knowledge.js"></script>

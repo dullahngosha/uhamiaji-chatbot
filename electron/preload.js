@@ -12,5 +12,7 @@ contextBridge.exposeInMainWorld('kuDesk', {
   focus: alarm => ipcRenderer.send('ku:focus', !!alarm),
   setAutoStart: on => ipcRenderer.send('ku:autostart', !!on),
   openScreensaverSettings: () => ipcRenderer.send('ku:winSaver'),
+  userName: () => ipcRenderer.sendSync('ku:userName'),
+  setWallpaper: dataUrl => ipcRenderer.invoke('ku:setWallpaper', dataUrl),
   onAction: cb => ipcRenderer.on('ku-action', (e, a) => cb(a))
 });
