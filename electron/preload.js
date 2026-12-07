@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('kuDesk', {
   pickFolder: () => ipcRenderer.invoke('ku:pickFolder'),
   listFolder: dir => ipcRenderer.invoke('ku:listFolder', dir),
   quit: () => ipcRenderer.send('ku:quit'),
+  idleState: () => ipcRenderer.sendSync('ku:idle'),
   setFullScreen: on => ipcRenderer.send('ku:fullscreen', on),
   focus: alarm => ipcRenderer.send('ku:focus', !!alarm),
   setAutoStart: on => ipcRenderer.send('ku:autostart', !!on),

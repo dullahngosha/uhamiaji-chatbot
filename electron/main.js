@@ -1,5 +1,5 @@
 // Kalenda ya Mjue Jirani Yako: Electron main process (Windows desktop + screen saver)
-const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, screen, nativeImage, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, ipcMain, dialog, screen, nativeImage, shell, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
@@ -33,21 +33,60 @@ function baseWebPrefs(extra = []) {
 }
 
 /* ---------- Hali ya screen saver ---------- */
+// Toleo 1.5: kutoka kwenye saver hakutegemei tena ukurasa wa web. Process kuu yenyewe inasikiliza
+// kibodi (before-input-event) na kipanya (mahali pa cursor kila 80ms) kwenye skrini zote, kisha inafunga
+// mara moja kwa app.exit. Zamani kibodi haikufika kama dirisha halikupata focus, na skrini ilibaki nyeusi.
+let saverT0 = 0, saverDone = false;
+function quitSaver() {
+  if (saverDone) return; saverDone = true;
+  saverWins.forEach(w => { try { if (!w.isDestroyed()) w.hide(); } catch (e) {} });
+  setImmediate(() => app.exit(0));
+}
 function startSaver() {
   const displays = screen.getAllDisplays(), primary = screen.getPrimaryDisplay();
+  saverT0 = Date.now();
   displays.forEach(d => {
     const w = new BrowserWindow({
       x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height,
-      frame: false, fullscreen: true, alwaysOnTop: true, skipTaskbar: true, backgroundColor: '#060C24', show: false,
+      frame: false, fullscreen: true, alwaysOnTop: true, skipTaskbar: true, backgroundColor: '#0c3c46', show: true,
       webPreferences: baseWebPrefs(['--ku-saver'])
     });
     w.setAlwaysOnTop(true, 'screen-saver');
+    w.webContents.on('before-input-event', (e, inp) => {
+      if (Date.now() - saverT0 < 600) return;
+      if (inp.type === 'keyDown' || inp.type === 'rawKeyDown' || inp.type === 'mouseDown' || inp.type === 'mouseWheel') quitSaver();
+    });
+    w.webContents.on('render-process-gone', quitSaver);
+    w.webContents.on('unresponsive', quitSaver);
     if (d.id === primary.id) w.loadFile(INDEX);
     else w.loadFile(path.join(__dirname, 'black.html'));
-    w.once('ready-to-show', () => w.show());
-    w.on('closed', () => app.quit());
+    w.on('closed', quitSaver);
+    w.on('blur', () => { if (Date.now() - saverT0 > 1500) quitSaver(); }); // dirisha jingine limekuja mbele (Alt+Tab, Ctrl+Alt+Del)
     saverWins.push(w);
   });
+  const main = saverWins.find((w, i) => displays[i].id === primary.id) || saverWins[0];
+  try { app.focus({ steal: true }); main.focus(); } catch (e) {}
+  let start = null;
+  setInterval(() => {
+    const p = screen.getCursorScreenPoint();
+    if (Date.now() - saverT0 < 600) { start = p; return; }
+    if (!start) { start = p; return; }
+    if (Math.abs(p.x - start.x) + Math.abs(p.y - start.y) > 10) quitSaver();
+  }, 80);
+}
+
+/* Skrini nzima ndani ya app (sio saver ya Windows): process kuu inaangalia kipanya pia */
+let inAppSaverTimer = null;
+function watchInAppSaver(on) {
+  clearInterval(inAppSaverTimer); inAppSaverTimer = null;
+  if (!on || !win) return;
+  const t0 = Date.now(); let start = null;
+  inAppSaverTimer = setInterval(() => {
+    if (!win || win.isDestroyed()) return watchInAppSaver(false);
+    const p = screen.getCursorScreenPoint();
+    if (Date.now() - t0 < 700 || !start) { start = p; return; }
+    if (Math.abs(p.x - start.x) + Math.abs(p.y - start.y) > 10 || !win.isFocused()) { watchInAppSaver(false); win.webContents.send('ku-action', 'saver:exit'); }
+  }, 100);
 }
 
 /* ---------- Dirisha kuu ---------- */
@@ -110,8 +149,17 @@ ipcMain.handle('ku:pickFolder', async () => {
   return { folder: r.filePaths[0], files: listImages(r.filePaths[0]) };
 });
 ipcMain.handle('ku:listFolder', (e, dir) => ({ files: dir ? listImages(dir) : [] }));
-ipcMain.on('ku:quit', () => { if (MODE === 'saver') app.quit(); });
-ipcMain.on('ku:fullscreen', (e, on) => { const w = BrowserWindow.fromWebContents(e.sender); if (w && MODE !== 'saver') w.setFullScreen(!!on); });
+ipcMain.on('ku:quit', () => { if (MODE === 'saver') quitSaver(); });
+ipcMain.on('ku:fullscreen', (e, on) => {
+  const w = BrowserWindow.fromWebContents(e.sender); if (!w || MODE === 'saver') return;
+  if (on) { if (!w.isVisible()) return; w.setFullScreen(true); w.focus(); }
+  else if (w.isFullScreen()) w.setFullScreen(false);
+  if (w === win) watchInAppSaver(!!on);
+});
+ipcMain.on('ku:idle', e => {
+  try { e.returnValue = { idleSec: powerMonitor.getSystemIdleTime(), focused: !!(win && win.isFocused()), visible: !!(win && win.isVisible() && !win.isMinimized()) }; }
+  catch (err) { e.returnValue = { idleSec: 0, focused: false, visible: false }; }
+});
 ipcMain.on('ku:focus', (e, alarm) => {
   if (!win || MODE === 'saver') return;
   win.show(); win.focus(); win.flashFrame(true);

@@ -623,7 +623,9 @@
     saverStart = Date.now(); lastXY = null;
     document.body.classList.add('saving');
     renderNext(); saverCard(); clearInterval(cardTimer); cardTimer = setInterval(saverCard, 16000);
-    if (!desk?.isSaver) { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {}); }
+    // Toleo 1.5: Fullscreen ya HTML haitumiki ndani ya Electron wala Android. Kwenye Android WebView inaficha
+    // ukurasa nyuma ya dirisha jeusi (miguso haifiki tena), na kwenye Windows ilikuwa ikigongana na setFullScreen.
+    if (!desk && !cap) { const el = document.documentElement; if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(() => {}); }
     if (desk && !desk.isSaver) desk.setFullScreen(true);
     if (cap && S.settings.keepAwake && cap.Plugins.KeepAwake) cap.Plugins.KeepAwake.keepAwake().catch(() => {});
   }
@@ -631,24 +633,35 @@
     if (!document.body.classList.contains('saving')) return;
     if (desk?.isSaver) return desk.quit();
     if (dream) return;
-    document.body.classList.remove('saving'); clearInterval(cardTimer); lastInput = Date.now();
+    document.body.classList.remove('saving'); clearInterval(cardTimer); lastInput = Date.now(); swallowUntil = Date.now() + 450;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     if (desk) desk.setFullScreen(false);
     if (cap && cap.Plugins.KeepAwake) cap.Plugins.KeepAwake.allowSleep().catch(() => {});
   }
+  let swallowUntil = 0;
+  window.addEventListener('click', e => { if (Date.now() < swallowUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
   function onInput(e) {
     lastInput = Date.now();
-    if (!document.body.classList.contains('saving') || Date.now() - saverStart < 1200) return;
+    if (!document.body.classList.contains('saving') || Date.now() - saverStart < 700) return;
     if (e.type === 'mousemove' || e.type === 'pointermove') {
       if (!lastXY) { lastXY = [e.screenX, e.screenY]; return; }
       if (Math.abs(e.screenX - lastXY[0]) + Math.abs(e.screenY - lastXY[1]) < 12) return;
     }
+    if (e.cancelable && e.type !== 'touchstart' && e.type !== 'mousemove' && e.type !== 'wheel') e.preventDefault(); // mguso wa kutoka usibonyeze kitu kilicho nyuma
     exitSaver();
   }
-  ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach(t => window.addEventListener(t, onInput, { passive: true }));
+  ['mousemove', 'mousedown', 'pointerdown', 'click', 'keydown', 'wheel', 'touchstart'].forEach(t => window.addEventListener(t, onInput, { capture: true, passive: t === 'mousemove' || t === 'wheel' || t === 'touchstart' }));
   function checkIdle(now) {
     const m = +S.settings.idleMin;
-    if (m > 0 && now - lastInput > m * 60000 && $('#modal').hidden && $('#ring').hidden && $('#nameDlg').hidden) enterSaver();
+    if (!(m > 0) || !$('#modal').hidden || !$('#ring').hidden || !$('#nameDlg').hidden || wall || dream || (desk && desk.isSaver)) return;
+    if (desk && desk.idleState) {
+      // Windows: hesabu muda wa kutotumia kompyuta yote, na ujiwashe tu ikiwa dirisha la app liko mbele.
+      // Zamani app iliyofichwa kwenye tray ilijiwasha juu ya kazi nyingine na kibodi isiweze kuifunga.
+      let st = null; try { st = desk.idleState(); } catch (e) {}
+      if (st && st.visible && st.focused && st.idleSec >= m * 60) enterSaver();
+      return;
+    }
+    if (now - lastInput > m * 60000 && !document.hidden) enterSaver();
   }
   $('#openSaver').onclick = () => setTimeout(enterSaver, 50);
   $('#heroSaver').onclick = () => setTimeout(enterSaver, 50);
@@ -908,10 +921,21 @@
   initNative();
   if (desk) {
     if (!desk.isSaver && !wall) { desk.saveSnapshot(JSON.stringify(S)); desk.setAutoStart(S.settings.autoStart); }
-    desk.onAction && desk.onAction(a => { if (a === 'saver') enterSaver(); else if (a.startsWith('view:')) go(a.slice(5)); else doAction(a); });
+    desk.onAction && desk.onAction(a => { if (a === 'saver') enterSaver(); else if (a === 'saver:exit') exitSaver(); else if (a.startsWith('view:')) go(a.slice(5)); else doAction(a); });
     if (desk.isSaver) { document.body.classList.add('is-saver'); enterSaver(); }
   }
   if (dream) { document.body.classList.add('is-saver', 'is-dream'); enterSaver(); }
   if (cap && cap.Plugins.App) cap.Plugins.App.addListener('backButton', () => { if (!$('#nameDlg').hidden) $('#nameDlg').hidden = true; else if (!$('#modal').hidden) $('#modal').hidden = true; else if (document.body.classList.contains('saving')) exitSaver(); else if (view !== 'home') go('home'); else cap.Plugins.App.exitApp(); });
+  /* ---------- Maudhui ya mtandaoni ---------- */
+  const showContentVer = () => { const el = $('#contentVer'); if (el) el.textContent = window.KU_content && window.KU_content.version() ? `Toleo la maudhui: ${window.KU_content.version()} · tips ${D.tips.length}, maswali ${D.quiz.length}` : `Maudhui ya ndani ya app · tips ${D.tips.length}, maswali ${D.quiz.length}`; };
+  window.addEventListener('ku-maudhui', () => { Object.keys(holCache).forEach(k => delete holCache[k]); if (qz.i >= D.quiz.length) qz.i = 0; renderLearn(); renderQuiz(); render(); showContentVer(); });
+  showContentVer();
+  if ($('#contentPull')) $('#contentPull').onclick = async () => {
+    if (!window.KU_content) return;
+    const b = $('#contentPull'); b.disabled = true;
+    const changed = await window.KU_content.pull(true).catch(() => false);
+    b.disabled = false; showContentVer();
+    toast(changed ? 'Tips, maswali na sikukuu mpya zimeingia.' : navigator.onLine === false ? 'Hakuna intaneti. Nakala iliyohifadhiwa inaendelea kutumika.' : 'Tayari una maudhui ya karibuni.', changed ? { title: 'Maudhui yamesasishwa' } : { type: 'info', title: 'Hakuna mabadiliko' });
+  };
   window.__ku = { S, enterSaver, exitSaver, go, fire, photos: () => photos };
 })();
