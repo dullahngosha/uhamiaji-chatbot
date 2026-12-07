@@ -1,5 +1,5 @@
 ; Installer ya Kalenda ya Mjue Jirani Yako (Windows)
-; Jenga: makensis -DSRC=dist/win-unpacked -DOUT=dist/MjueJiraniYako-Setup-1.4.0.exe build/kalenda.nsi
+; Jenga: makensis -DSRC=dist/win-unpacked -DOUT=dist/MjueJiraniYako-Setup-1.5.0.exe build/kalenda.nsi
 Target amd64-unicode
 SetCompressor /SOLID lzma
 !include "MUI2.nsh"
@@ -8,7 +8,7 @@ SetCompressor /SOLID lzma
 !define APPNAME "Kalenda ya Mjue Jirani Yako"
 !define EXE "MjueJiraniYako.exe"
 !define SCRN "Mjue Jirani Yako.scr"
-!define VERSION "1.4.0"
+!define VERSION "1.5.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\MjueJiraniYako"
 !ifndef SRC
   !define SRC "..\dist\win-unpacked"
@@ -23,7 +23,7 @@ InstallDir "$LOCALAPPDATA\Programs\${APPNAME}"
 InstallDirRegKey HKCU "Software\MjueJiraniYako" "InstallDir"
 RequestExecutionLevel user
 BrandingText "Ngosha Multimedia"
-VIProductVersion "1.4.0.0"
+VIProductVersion "1.5.0.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "FileDescription" "Installer ya ${APPNAME}"
 VIAddVersionKey "FileVersion" "${VERSION}"
@@ -53,6 +53,7 @@ Section "Install"
   nsExec::Exec 'taskkill /IM ${EXE} /F'
   nsExec::Exec 'taskkill /IM KalendaUhamiaji.exe /F'
   nsExec::Exec 'taskkill /IM kuwall.exe /F'
+  nsExec::Exec 'taskkill /IM "${SCRN}" /F'
   Sleep 600
   ; ondoa toleo la zamani lenye jina "Kalenda ya Uhamiaji" (data za mtumiaji zinabaki)
   ReadRegStr $2 HKCU "Software\KalendaUhamiaji" "InstallDir"
