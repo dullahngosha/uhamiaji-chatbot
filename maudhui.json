@@ -1,0 +1,245 @@
+{
+  "schema": 1,
+  "version": "2026.12.07",
+  "updated": "2026-12-07",
+  "note": "Maudhui ya Kalenda ya Mjue Jirani Yako. Hariri faili hili kwenye GitHub; app zinasasishwa zenyewe zikipata intaneti. Usiweke ada wala masharti yanayobadilika.",
+  "tips": [
+    {
+      "t": "Pasipoti ni mali ya Serikali",
+      "d": "Itunze kama dhahabu yako. Usiiweke rehani, usiiazimishe, usiichane wala kuiandikia kurasa zake."
+    },
+    {
+      "t": "Idara ya Uhamiaji haina wakala",
+      "d": "Huduma zote zinaombwa kupitia mifumo rasmi. Ukiambiwa \"nitakusaidia haraka kwa pesa\", hapo ni hatari."
+    },
+    {
+      "t": "Omba mtandaoni, kwa usalama",
+      "d": "Maombi ya pasipoti na vibali yanaanzia kwenye tovuti rasmi: www.immigration.go.tz. Hakiki anwani kabla ya kujaza taarifa zako."
+    },
+    {
+      "t": "Angalia tarehe ya mwisho",
+      "d": "Kabla ya safari, hakikisha pasipoti bado ina muda wa kutosha. Nchi nyingi hutaka iwe hai angalau miezi sita mbele."
+    },
+    {
+      "t": "Nakala ya akiba",
+      "d": "Piga picha ukurasa wa taarifa wa pasipoti yako na uihifadhi mahali salama. Ikipotea, utaanza kwa urahisi."
+    },
+    {
+      "t": "Pasipoti imepotea?",
+      "d": "Toa taarifa Polisi, kisha fika Ofisi ya Uhamiaji iliyo karibu bila kuchelewa. Usisubiri hadi siku ya safari."
+    },
+    {
+      "t": "Majina yaendane",
+      "d": "Jina kwenye fomu liendane na cheti cha kuzaliwa na kitambulisho chako. Herufi moja tofauti inaweza kuchelewesha huduma."
+    },
+    {
+      "t": "Mtoto naye ana pasipoti yake",
+      "d": "Mtoto anayesafiri nje ya nchi anahitaji hati yake mwenyewe ya kusafiria."
+    },
+    {
+      "t": "Viza si kibali cha kazi",
+      "d": "Viza ni ruhusa ya kuingia nchini. Kufanya kazi kunahitaji kibali chake maalum."
+    },
+    {
+      "t": "Work Permit si Residence Permit",
+      "d": "Kibali cha kazi na kibali cha ukaazi ni vitu viwili tofauti, vyenye taratibu zake."
+    },
+    {
+      "t": "Dependent Pass",
+      "d": "Inamruhusu mtegemezi kuishi nchini, lakini haimpi haki ya kufanya kazi."
+    },
+    {
+      "t": "Ndoa si tiketi ya uraia",
+      "d": "Kumuoa au kuolewa na Mtanzania hakutoi uraia moja kwa moja. Kuna utaratibu wa kisheria wa kuomba."
+    },
+    {
+      "t": "Njia tatu za uraia",
+      "d": "Uraia wa Tanzania unapatikana kwa kuzaliwa, kwa kurithi, au kwa tajinisi (Sheria ya Uraia, Sura 357)."
+    },
+    {
+      "t": "Je, wajua?",
+      "d": "Pasipoti ya Tanzania ni ya kielektroniki (e-Passport) yenye chip inayohifadhi taarifa zako kwa usalama."
+    },
+    {
+      "t": "Viza ya nchi unakokwenda",
+      "d": "Viza hutolewa na nchi unayokwenda. Hakiki masharti kwenye ubalozi au tovuti rasmi ya nchi hiyo."
+    },
+    {
+      "t": "Kwa waajiri",
+      "d": "Usimwajiri raia wa kigeni bila kibali halali cha kazi. Hakiki nyaraka kabla ya kuanza kazi."
+    },
+    {
+      "t": "Kwa wenye nyumba",
+      "d": "Mjue mpangaji wako. Weka kumbukumbu sahihi za wanaoishi kwenye nyumba yako."
+    },
+    {
+      "t": "Usivushe mtu kinyemela",
+      "d": "Kumsaidia mtu kuingia au kutoka nchini kinyume cha sheria ni kosa la usafirishaji haramu wa wahamiaji."
+    },
+    {
+      "t": "Tofauti muhimu",
+      "d": "Usafirishaji haramu wa wahamiaji, biashara haramu ya binadamu na mkimbizi ni mambo matatu tofauti. Tuyaelewe kwa usahihi."
+    },
+    {
+      "t": "Heshimu utu",
+      "d": "Mtafuta hifadhi na mkimbizi wana haki zao kisheria. Tunalinda mipaka kwa heshima, si kwa chuki."
+    },
+    {
+      "t": "Taarifa ya mashaka",
+      "d": "Ukimwona mtu au tukio lenye mashaka, toa taarifa kwa Ofisi ya Uhamiaji au Polisi. Usijichukulie sheria mkononi."
+    },
+    {
+      "t": "Taarifa zinabadilika",
+      "d": "Ada, muda na masharti hubadilika. Kwa taarifa za sasa, tembelea www.immigration.go.tz."
+    },
+    {
+      "t": "Pita mpakani rasmi",
+      "d": "Tumia vituo rasmi vya kuingia na kutoka nchini. Njia za panya si salama na ni kinyume cha sheria."
+    },
+    {
+      "t": "Kuukana uraia",
+      "d": "Kuukana uraia ni utaratibu rasmi wa kisheria unaofanyika kwa maombi, si kwa maneno tu."
+    },
+    {
+      "t": "Safari njema huanza mapema",
+      "d": "Usiombe pasipoti wiki ya safari! Panga mapema, ulale usingizi wa amani."
+    },
+    {
+      "t": "Hati ya Kusafiria",
+      "d": "Hati ya Kusafiria si sawa na pasipoti; hutolewa kwa mazingira na safari maalum."
+    },
+    {
+      "t": "Usitume nyaraka ovyo",
+      "d": "Usitume picha za pasipoti au kitambulisho kwa watu usiowajua mtandaoni. Utapeli upo."
+    },
+    {
+      "t": "Mgeni ukiwa nchini",
+      "d": "Kaa kwa mujibu wa masharti ya viza au kibali chako, na uondoke au uhuishe kabla muda haujaisha."
+    }
+  ],
+  "jirani": [
+    {
+      "t": "Fahamianeni",
+      "d": "Msalimie jirani yako, mjue jina lake na shughuli zake. Ujirani mwema ndio msingi wa usalama."
+    },
+    {
+      "t": "Zingatieni taratibu",
+      "d": "Kila anayeishi nchini afuate sheria na taratibu za ukaazi. Sheria ni kwa wote."
+    },
+    {
+      "t": "Toeni taarifa sahihi",
+      "d": "Taarifa zenye msingi, si uvumi. Toa taarifa kwa vyombo husika kwa wakati."
+    },
+    {
+      "t": "Ulinzi shirikishi",
+      "d": "Usalama wa mtaa ni jukumu letu sote. Shiriki vikao vya mtaa na ulinzi shirikishi."
+    },
+    {
+      "t": "Mwenye nyumba, mjue mpangaji",
+      "d": "Weka kumbukumbu za wapangaji wako: majina, mahali walipotoka na nyaraka zao."
+    },
+    {
+      "t": "Hakuna ubaguzi",
+      "d": "Kumjua jirani si kumshuku kila mgeni. Heshimu utu wa kila mtu."
+    },
+    {
+      "t": "Wasiliana na Serikali ya Mtaa",
+      "d": "Mgeni mpya mtaani? Viongozi wa mtaa ni daraja zuri la kufahamiana."
+    },
+    {
+      "t": "Kumjua Jirani Yako, Ni Kulinda Taifa Lako",
+      "d": "Tukijuana, tunalinda familia zetu, mitaa yetu na Taifa letu."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Pasipoti ya Tanzania ni mali ya nani?",
+      "a": [
+        "Mwenye pasipoti",
+        "Serikali",
+        "Wakala aliyeitafuta"
+      ],
+      "c": 1
+    },
+    {
+      "q": "Idara ya Uhamiaji ina mawakala wa kuuza huduma?",
+      "a": [
+        "Ndiyo",
+        "Hapana"
+      ],
+      "c": 1
+    },
+    {
+      "q": "Viza inakupa ruhusa ya kufanya kazi?",
+      "a": [
+        "Ndiyo",
+        "Hapana, kazi inahitaji kibali chake"
+      ],
+      "c": 1
+    },
+    {
+      "q": "Ndoa na Mtanzania inatoa uraia moja kwa moja?",
+      "a": [
+        "Ndiyo",
+        "Hapana, kuna utaratibu wa kuomba"
+      ],
+      "c": 1
+    },
+    {
+      "q": "Ipi SI njia ya kupata uraia wa Tanzania?",
+      "a": [
+        "Kuzaliwa",
+        "Kurithi",
+        "Tajinisi",
+        "Kununua"
+      ],
+      "c": 3
+    },
+    {
+      "q": "Pasipoti imepotea. Hatua ya kwanza?",
+      "a": [
+        "Kunyamaza",
+        "Kutoa taarifa Polisi na Uhamiaji",
+        "Kununua nyingine mtaani"
+      ],
+      "c": 1
+    },
+    {
+      "q": "Dependent Pass inampa mwenye nayo haki ya kufanya kazi?",
+      "a": [
+        "Ndiyo",
+        "Hapana"
+      ],
+      "c": 1
+    },
+    {
+      "q": "Tovuti rasmi ya Idara ya Uhamiaji ni ipi?",
+      "a": [
+        "www.immigration.go.tz",
+        "www.uhamiaji-haraka.com",
+        "www.pasipoti24.net"
+      ],
+      "c": 0
+    },
+    {
+      "q": "Kaulimbiu ya Mjue Jirani Yako inasema...",
+      "a": [
+        "Kumjua Jirani Yako, Ni Kulinda Taifa Lako",
+        "Jirani si ndugu",
+        "Kila mtu kivyake"
+      ],
+      "c": 0
+    }
+  ],
+  "holidays": {
+    "2026-03-20": "Eid el Fitri",
+    "2026-03-21": "Eid el Fitri (siku ya pili)",
+    "2026-05-27": "Eid el Hajj",
+    "2026-08-25": "Maulid",
+    "2027-03-09": "Eid el Fitri",
+    "2027-03-10": "Eid el Fitri (siku ya pili)",
+    "2027-05-16": "Eid el Hajj",
+    "2027-08-15": "Maulid"
+  },
+  "holidayNote": "Sikukuu za Kiislamu ni makadirio; tarehe kamili hutegemea kuandama kwa mwezi."
+}
